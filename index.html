@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sarvam Mayam: research papers you can watch</title>
+  <meta name="description" content="Sarvam Mayam turns a research paper into a narrated video, using Sarvam AI for the voice and Hyperframes for the visuals.">
+  <meta property="og:title" content="Sarvam Mayam: research papers you can watch">
+  <meta property="og:description" content="Turns a research paper into a narrated video, so you catch what skimming misses.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#ffd93b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="hero">
+    <header class="bar wrap">
+      <p class="name">Sarvam Mayam</p>
+      <a href="https://github.com/JensonCode007/Sarvam-Mayam">Source on GitHub</a>
+    </header>
+
+    <main id="main" class="wrap">
+      <h1>Research papers you can watch</h1>
+      <p class="lede">Sarvam Mayam turns a research paper into a narrated video, so you catch what skimming misses.</p>
+
+      <figure class="demo" id="demo">
+        <div class="stage">
+          <article class="paper" aria-label="Abstract of Attention Is All You Need, with three key phrases highlighted">
+            <h2>Attention Is All You Need</h2>
+            <p class="authors">Vaswani et al., 2017</p>
+            <p class="abstract">The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, <mark>based solely on attention mechanisms</mark>, <mark>dispensing with recurrence and convolutions entirely</mark>. Experiments on two machine translation tasks show these models to be superior in quality while being <mark>more parallelizable</mark> and requiring significantly less time to train.</p>
+          </article>
+
+          <div class="screen">
+            <svg class="drawing" viewBox="0 0 640 230" role="img" aria-label="Arcs run from the word it to every other word in the sentence The bird sang because it was happy. The arc to bird is the thickest.">
+              <g class="arcs" fill="none" stroke-linecap="round">
+                <path pathLength="1" d="M405 160 Q232 -60 60 160"/>
+                <path pathLength="1" d="M405 160 Q310 40 215 160"/>
+                <path pathLength="1" d="M405 160 Q362 100 320 160"/>
+                <path pathLength="1" d="M405 160 Q440 110 475 160"/>
+                <path pathLength="1" d="M405 160 Q482 60 560 160"/>
+                <path pathLength="1" class="main" d="M405 160 Q270 -20 135 160"/>
+              </g>
+              <g class="words" text-anchor="middle">
+                <text x="60" y="196">The</text>
+                <text x="135" y="196" class="key">bird</text>
+                <text x="215" y="196">sang</text>
+                <text x="320" y="196">because</text>
+                <text x="405" y="196" class="key">it</text>
+                <text x="475" y="196">was</text>
+                <text x="560" y="196">happy</text>
+              </g>
+            </svg>
+            <svg class="wave" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <p class="caption">Every word looks at every other word at once. That is how the model can tell that “it” means the bird.</p>
+          </div>
+        </div>
+
+        <div class="controls" hidden>
+          <button type="button" class="play">Play</button>
+          <div class="track">
+            <input type="range" min="0" max="5" step="0.01" value="5" aria-label="Paper to video progress">
+            <ol class="stops">
+              <li><button type="button">Upload</button></li>
+              <li><button type="button">Extract</button></li>
+              <li><button type="button">Narrate</button></li>
+              <li><button type="button">Draw</button></li>
+              <li><button type="button">Combine</button></li>
+            </ol>
+          </div>
+        </div>
+        <figcaption>An illustration of the idea, made by hand for this page. It is not output from the app.</figcaption>
+      </figure>
+    </main>
+  </div>
+
+  <section class="how wrap" aria-labelledby="how">
+    <h2 id="how">How a paper becomes a video</h2>
+    <ol>
+      <li><h3>Upload</h3><p>You add the research paper you want to understand.</p></li>
+      <li><h3>Extract</h3><p>The relevant content and key concepts are pulled out of the text.</p></li>
+      <li><h3>Narrate</h3><p>Sarvam Bulbul V4 reads the explanation aloud.</p></li>
+      <li><h3>Draw</h3><p>Hyperframes generates the video frames that go with the narration.</p></li>
+      <li><h3>Combine</h3><p>Audio and visuals are joined into one interactive video.</p></li>
+    </ol>
+  </section>
+
+  <section class="why wrap" aria-labelledby="why">
+    <h2 id="why">You should still read the paper</h2>
+    <div>
+      <p>Getting through a stack of papers is tiring. Skimming saves time, but important information gets missed along the way.</p>
+      <p>Sarvam Mayam is meant to replace the skim. The depth and detail stay in the original paper, and the video helps you get there, especially if you learn better by seeing.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p class="motto"><span>Less time skimming,</span> <span>more time understanding.</span></p>
+      <div class="status">
+        <p>Sarvam Mayam is in development, and paper upload isn’t open yet.</p>
+        <p><a href="https://github.com/JensonCode007/Sarvam-Mayam">Follow the project on GitHub</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
