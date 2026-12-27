@@ -13,13 +13,35 @@ The production landing page stays at the repository root. Backend work lives in
 | api.py | FastAPI endpoints and upload validation |
 | papers.py | Source search, download, extraction and CLI |
 | jobs.py | Sequential video jobs and progress |
-| agent.py | DeepSeek script, Mayura translation and Bulbul narration |
+| agent.py | Sarvam 105B script, Mayura translation and Bulbul narration |
 | render.py | Hyperframes scenes and FFmpeg audio muxing |
 
-### Run locally
+### Docker quick start
+
+Install Docker with Compose 2.24+ and use Linux containers. From the repository
+root run the following command. Preview works without a key.
+
+```sh
+docker compose up --build
+```
+
+Open http://127.0.0.1:8078/ for the temporary tester or
+http://127.0.0.1:8078/docs for the API. Upload a small text PDF, select
+Local preview, then play the result and try a chapter. The Linux preview
+uses eSpeak NG. The build runs offline tests before the service starts.
+
+To enable paid requests, copy `backend/.env.example` to `backend/.env` if
+missing and set `SARVAM_API_KEY`. Run `docker compose up -d --force-recreate`
+after changing the file. The key is supplied at runtime and excluded from the
+build context. Avoid sharing Compose configuration dumps that contain secrets.
+
+The named volume `library` keeps papers and videos in /data across restarts.
+It is separate from the native library. Stop with `docker compose down`.
+
+### Run without Docker
 
 Use Python 3.11+, Node 22.19+ and FFmpeg with ffprobe on PATH. The local
-preview uses Windows PowerShell and System.Speech with an English voice.
+preview uses Windows PowerShell and System.Speech on Windows or espeak-ng on Linux.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -31,10 +53,10 @@ python -m uvicorn backend.api:app --host 127.0.0.1 --port 8077
 ```
 
 Open http://127.0.0.1:8077/ and upload a text PDF or pick an imported paper.
-Preview reads up to two short English excerpts with Windows speech. Live mode
-sends excerpts to Nebius Token Factory and narration text to Sarvam. Set
-`NEBIUS_API_KEY`, `DEEPSEEK_MODEL` (the exact DeepSeek model ID enabled in your
-account) and `SARVAM_API_KEY` in the server environment before startup.
+Preview reads up to two short English excerpts with offline speech. Live mode
+uses Sarvam 105B for the script, Mayura for translation and Bulbul for narration.
+Copy `backend/.env.example` to `backend/.env` if missing, fill in `SARVAM_API_KEY`,
+then refresh the studio. A server environment variable takes precedence.
 Never put credentials in the browser or static site. Live requests may incur charges.
 For long papers only the first 32,000 and last 16,000 characters are sent.
 Review generated explanations for accuracy. Live mode uses mayura:v1 for
@@ -46,7 +68,7 @@ non-English scenes, then bulbul:v4-flash. Install fonts for the target script.
 2. POST /videos as multipart form data with exactly one of file (PDF up to 50 MiB)
    or key (from /papers), plus language, mode (preview or live) and optional
    instruction (live only). A 202 response contains id and status URL.
-3. Poll that URL every 1�2 seconds. Stages are queued, extract, explain,
+3. Poll that URL every 1–2 seconds. Stages are queued, extract, explain,
    translate (if needed), narrate, draw, combine, ready or failed. Show error
    on failure. On ready, use video as the player URL and scenes[].start in
    seconds to seek to a chapter. Chapters are implemented by the player.
@@ -54,6 +76,19 @@ non-English scenes, then bulbul:v4-flash. Install fonts for the target script.
    ~/SarvamPapers/videos/<id> until manually removed. Jobs run in one process
    and do not resume after restart. Use trusted local files only. Keep this
    unauthenticated tester on loopback and outside public deployments.
+
+### Team handoff
+
+* Frontend developers can replace `local_ui/` using the endpoints above.
+  The browser should only communicate with the backend.
+* The rendering entry point is `backend/render.py` → `render(folder, scenes,
+  language, update)`. Each scene has title and text plus a corresponding
+  zero-based WAV file. Keep scene start times in seconds and output video.mp4.
+  The current implementation displays timed text slides.
+* Before public deployment add authentication, per-user access controls,
+  request limits, a durable queue, persistent object storage and a retention
+  policy. The current worker serializes jobs locally. Cloudflare infrastructure
+  is outside this package.
 
 ## Why Sarvam Mayam?
 
@@ -85,13 +120,8 @@ To make research papers easier to understand, more accessible, and visually enga
 
 The landing page is a static site at the root of this repository: `index.html`, `styles.css`, `script.js` and `fonts/`. There is no build step and nothing to install.
 
-Run it locally:
-
-```sh
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000.
+For local previews serve only the landing page files listed above.
+Serving the repository root directly can expose backend/.env.
 
 Deploy it on Vercel: import this repository, set the framework preset to **Other**, leave the build command and output directory empty, and deploy.
 

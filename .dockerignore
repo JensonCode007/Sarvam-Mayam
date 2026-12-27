@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!backend/
+!backend/*.py
+!backend/package.json
+!backend/package-lock.json
+!local_ui/
+!local_ui/index.html
+!tests/
+!tests/*.py
+**/.env*

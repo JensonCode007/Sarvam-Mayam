@@ -3,8 +3,10 @@ import base64
 import os
 import re
 import subprocess
+from pathlib import Path
 
 import requests
+from dotenv import dotenv_values
 from pydantic import BaseModel, Field, TypeAdapter
 
 LANGUAGES = dict(zip("en-IN hi-IN ta-IN te-IN ml-IN kn-IN bn-IN gu-IN mr-IN pa-IN od-IN".split(),
@@ -16,8 +18,18 @@ class Scene(BaseModel):
     text: str = Field(min_length=1, max_length=300)
 
 
+ENV_FILE = Path(__file__).with_name(".env")
+
+
+def api_key():
+    key = os.getenv("SARVAM_API_KEY")
+    if key is None:
+        key = dotenv_values(ENV_FILE, interpolate=False).get("SARVAM_API_KEY")
+    return (key or "").strip()
+
+
 def configured():
-    return all(os.getenv(k) for k in ("SARVAM_API_KEY", "NEBIUS_API_KEY", "DEEPSEEK_MODEL"))
+    return bool(api_key())
 
 
 def post(url, headers, **params):
@@ -39,11 +51,15 @@ def script(text, mode, instruction):
               'of {"title":"short heading","text":"one spoken sentence"} objects. '
               "Limit headings to 40 and sentences to 150 characters.")
     excerpt = text if len(text) <= 48000 else text[:32000] + "\n[...]\n" + text[-16000:]
-    result = post("https://api.tokenfactory.nebius.com/v1/chat/completions",
-                  {"Authorization": "Bearer " + os.environ["NEBIUS_API_KEY"]},
-                  model=os.environ["DEEPSEEK_MODEL"],
-                  messages=[dict(role="system", content=prompt),
-                            dict(role="user", content=f"Focus: {instruction}\nPaper:\n{excerpt}")])
+    result = sarvam(
+        "v2/chat/completions",
+        model="sarvam-105b",
+        reasoning_effort="low",
+        messages=[
+            dict(role="system", content=prompt),
+            dict(role="user", content=f"Focus: {instruction}\nPaper:\n{excerpt}"),
+        ],
+    )
     content = result["choices"][0]["message"]["content"].strip()
     scenes = TypeAdapter(list[Scene]).validate_json(content.removeprefix("```json").removesuffix("```"))
     if not 3 <= len(scenes) <= 5:
@@ -53,7 +69,7 @@ def script(text, mode, instruction):
 
 def sarvam(route, **params):
     return post("https://api.sarvam.ai/" + route,
-                {"api-subscription-key": os.environ["SARVAM_API_KEY"]}, **params)
+                {"api-subscription-key": api_key()}, **params)
 
 
 def translate(scene, language):
@@ -65,6 +81,10 @@ def translate(scene, language):
 
 def speak(path, text, language, mode):
     if mode == "preview":
+        if os.name != "nt":
+            subprocess.run(["espeak-ng", "-v", "en", "-w", str(path), "--stdin"],
+                           input=text, encoding="utf8", check=True, timeout=60)
+            return
         command = """Add-Type -AssemblyName System.Speech
 $s=New-Object System.Speech.Synthesis.SpeechSynthesizer
 $s.SetOutputToWaveFile($env:OUTPUT_WAV)

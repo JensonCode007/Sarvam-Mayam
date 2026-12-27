@@ -1,0 +1,14 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:8078:8077"
+    init: true
+    shm_size: 512mb
+    env_file:
+      - path: ./backend/.env
+        required: false
+    volumes:
+      - library:/data
+volumes:
+  library:

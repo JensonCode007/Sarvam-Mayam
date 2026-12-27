@@ -26,10 +26,14 @@ class VideoTests(TestCase):
     @patch("backend.jobs.render.render")
     @patch("backend.agent.post")
     @patch("backend.papers.extract", return_value=[{"text": "Example paper"}])
-    @patch.dict("os.environ", dict(SARVAM_API_KEY="demo", NEBIUS_API_KEY="demo", DEEPSEEK_MODEL="test"))
+    @patch.dict("os.environ", dict(SARVAM_API_KEY="demo"))
     def test_translated_job(self, extract, post, render):
         def respond(url, headers, **params):
+            self.assertTrue(url.startswith("https://api.sarvam.ai/"))
+            self.assertEqual(headers["api-subscription-key"], "demo")
             if url.endswith("completions"):
+                self.assertEqual(url, "https://api.sarvam.ai/v2/chat/completions")
+                self.assertEqual(params["model"], "sarvam-105b")
                 self.assertIn("Explain methods", params["messages"][1]["content"])
                 content = json.dumps([dict(title="Test", text="Sentence")] * 3)
                 return {"choices": [{"message": {"content": content}}]}
@@ -52,3 +56,14 @@ class VideoTests(TestCase):
         r = self.client.post("/videos", data=dict(mode="preview", language="en-IN"), files=self.upload)
         self.assertEqual(self.client.get(r.json()["status"]).json()["stage"], "failed")
         self.assertEqual(self.client.get(r.json()["status"] + "/file").status_code, 409)
+
+    def test_single_key_from_file(self):
+        config = self.root / ".env"
+        with patch.object(api.agent, "ENV_FILE", config), patch.dict("os.environ", {}, clear=True):
+            self.assertFalse(self.client.get("/options").json()["live"])
+            config.write_text("SARVAM_API_KEY=local-test-key\n")
+            options = self.client.get("/options")
+            self.assertTrue(options.json()["live"])
+            self.assertNotIn("local-test-key", options.text)
+            with patch.dict("os.environ", SARVAM_API_KEY="override"):
+                self.assertEqual(api.agent.api_key(), "override")

@@ -26,7 +26,7 @@ small,p{color:#506172}video{width:100%;aspect-ratio:16/9;border-radius:12px;back
 <form>
 <label>Paper source<select id="source"><option value="">Upload PDF</option></select></label>
 <label id="upload">PDF · up to 50 MiB<input id="pdf" type="file" accept=".pdf" required></label>
-<label>Processing<select id="mode"><option value="preview">Local preview · English</option><option value="live">Live · DeepSeek + Sarvam</option></select></label>
+<label>Processing<select id="mode"><option value="preview">Local preview · English</option><option value="live">Live · Sarvam 105B</option></select></label>
 <label>Video language<select id="language"></select></label>
 <label id="focus" hidden>What should the agent explain?<textarea maxlength="600" placeholder="Explain the method for a beginner"></textarea></label>
 <p id="note"></p>
@@ -59,7 +59,7 @@ try{
   $('#focus').style.display=preview?'none':'block'
   $('#focus').hidden=preview
   $('#note').textContent=preview?'Reads a short excerpt with Windows speech. No AI or translation.':
-    config.live?'Sends paper text to Nebius and the script to Sarvam. Provider charges may apply.':'Live mode needs provider credentials on the backend.'
+    config.live?'Sends paper text and the script to Sarvam. Provider charges may apply.':'Set SARVAM_API_KEY in backend/.env and refresh this page.'
   submit.disabled=!preview&&!config.live
  }
  mode.onchange()

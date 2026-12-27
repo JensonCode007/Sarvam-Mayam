@@ -137,7 +137,7 @@ def create_video(background: BackgroundTasks, mode: Literal["preview", "live"] =
     if language not in agent.LANGUAGES or (mode == "preview" and language != "en-IN"):
         raise HTTPException(422, "Unsupported language for this mode")
     if mode == "live" and not agent.configured():
-        raise HTTPException(503, "Set SARVAM_API_KEY, NEBIUS_API_KEY and DEEPSEEK_MODEL")
+        raise HTTPException(503, "Set SARVAM_API_KEY in backend/.env")
     paper = read(key) if key else None
     if file:
         data = file.file.read(papers.LIMIT + 1)
