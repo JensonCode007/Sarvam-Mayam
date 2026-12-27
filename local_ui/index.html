@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarvam Mayam · Local studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f2;color:#152740;font:16px/1.5 system-ui}
+main{max-width:1080px;margin:5vh auto;padding:0 24px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:#176357}h1{font:normal clamp(34px,5vw,56px) Georgia;margin:32px 0}
+section{display:grid;grid-template-columns: minmax(0,4fr) minmax(0,5fr);gap:20px}
+form,aside{border-radius:18px;background:white;padding:24px;border:1px solid #dce4df;min-width:0}
+label{font-weight:600;display:block;margin:0 0 15px}
+select,input,textarea,button{width:100%;font:inherit;padding:10px;border:1px solid #ccd6d2;background:#fafbf9;border-radius:9px;margin-top:6px;color:inherit}
+button{background:#136758;color:white;cursor:pointer;border:0;padding:12px}
+button:disabled{opacity:.5;cursor:wait}
+small,p{color:#506172}video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#101930}
+#chapters button{text-align:left;background:#edf6f1;color:#164d47}
+@media(max-width:760px){section{grid-template-columns:1fr}}
+</style>
+<main>
+<header><strong>Sarvam Mayam &nbsp; / &nbsp; Local studio</strong><a href="/docs">API docs</a></header>
+<h1>Turn a paper into a video</h1>
+<section>
+<form>
+<label>Paper source<select id="source"><option value="">Upload PDF</option></select></label>
+<label id="upload">PDF · up to 50 MiB<input id="pdf" type="file" accept=".pdf" required></label>
+<label>Processing<select id="mode"><option value="preview">Local preview · English</option><option value="live">Live · DeepSeek + Sarvam</option></select></label>
+<label>Video language<select id="language"></select></label>
+<label id="focus" hidden>What should the agent explain?<textarea maxlength="600" placeholder="Explain the method for a beginner"></textarea></label>
+<p id="note"></p>
+<button id="submit">Create video</button>
+</form>
+<aside>
+<video controls playsinline></video>
+<h3 role="status">Waiting for a paper</h3>
+<div id="chapters"></div>
+</aside>
+</section>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s), source=$('#source'), mode=$('#mode'), language=$('#language'),
+pdf=$('#pdf'), player=$('video'), status=$('h3'), submit=$('#submit')
+async function api(path,opts){
+ const response=await fetch(path,opts), data=await response.json()
+ if(!response.ok) throw Error(typeof data.detail==='string'?data.detail:'Check the request fields.')
+ return data
+}
+source.onchange=()=>{pdf.required=!source.value;$('#upload').hidden=!!source.value}
+submit.disabled=true
+try{
+ const config=await api('/options')
+ for(const [code,label] of Object.entries(config.languages))language.add(new Option(label,code))
+ mode.onchange=()=>{
+  const preview=mode.value==='preview'
+  if(preview)language.value='en-IN'
+  language.disabled=preview
+  $('#focus').style.display=preview?'none':'block'
+  $('#focus').hidden=preview
+  $('#note').textContent=preview?'Reads a short excerpt with Windows speech. No AI or translation.':
+    config.live?'Sends paper text to Nebius and the script to Sarvam. Provider charges may apply.':'Live mode needs provider credentials on the backend.'
+  submit.disabled=!preview&&!config.live
+ }
+ mode.onchange()
+ for(const paper of await api('/papers'))source.add(new Option(paper.title,paper.key))
+}catch(e){status.textContent=e.message}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ const body=new FormData()
+ if(source.value)body.set('key',source.value)
+ else body.set('file',pdf.files[0])
+ body.set('language',language.value)
+ body.set('mode',mode.value)
+ body.set('instruction',$('textarea').value)
+ const fields=document.querySelectorAll('form input,form select,form button,form textarea')
+ fields.forEach(el=>el.disabled=true)
+ $('#chapters').replaceChildren()
+ player.removeAttribute('src');player.load()
+ status.textContent='Submitting…'
+ try{
+  const job=await api('/videos',{method:'POST',body})
+  for(;;){
+   const result=await api(job.status)
+   if(result.stage==='failed')throw Error(result.error)
+   if(result.stage==='ready'){
+    player.src=result.video
+    status.textContent='Ready · Select a chapter'
+    result.scenes.forEach((scene,i)=>{
+     const button=document.createElement('button')
+     button.textContent=(i+1)+'   '+scene.title
+     button.onclick=()=>{player.currentTime=scene.start;player.play()}
+     $('#chapters').append(button)
+    })
+    break
+   }
+   status.textContent='Processing · '+result.stage
+   await new Promise(resolve=>setTimeout(resolve,1500))
+  }
+ }catch(e){status.textContent=e.message}
+ finally{fields.forEach(el=>el.disabled=false);mode.onchange()}
+}
+</script>
+</html>
