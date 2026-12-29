@@ -26,7 +26,7 @@ class BriefTests(TestCase):
         self.assertIn("exactly 4.0 seconds", text)
         self.assertIn("0.25  It shrinks.", text)
         self.assertIn("Before: 350 GB", text)
-        self.assertIn("After: 1.5 GB, the main one", text)
+        self.assertIn("After: 1.5 GB [accent colour]", text)
         self.assertIn("in Tamil", text)
         self.assertNotIn("chart", text)
 
@@ -116,6 +116,14 @@ class DesignTests(TestCase):
         with self.assertLogs(level="WARNING"):
             self.assertEqual(self.design(1), [True])
         self.client.agents.sessions.turns.cancel.assert_called_once_with("session")
+
+    def test_busy_session_is_tried_again(self):
+        busy = designer.ConflictError.__new__(designer.ConflictError)
+        call = MagicMock(side_effect=[busy, busy, "done"])
+        with patch.object(designer.time, "sleep"):
+            self.assertEqual(designer.patient(call), "done")
+            with self.assertRaises(designer.ConflictError):
+                designer.patient(MagicMock(side_effect=busy))
 
     def test_agent_is_reused_until_its_files_change(self):
         self.design(1)

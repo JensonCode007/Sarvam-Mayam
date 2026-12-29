@@ -17,7 +17,7 @@ from pathlib import Path
 from threading import Thread
 
 import requests
-from sarvam_managed_agents import NotFoundError, SarvamManagedAgents, upload_skill
+from sarvam_managed_agents import ConflictError, NotFoundError, SarvamManagedAgents, upload_skill
 
 from .evidence import NUMBER
 
@@ -91,7 +91,7 @@ def brief(scene, language, title):
         for item in visual["items"]:
             value = "" if item["value"] is None else f": {item['value']:g}{unit}"
             group = f" ({item['group']})" if item["group"] else ""
-            lines.append(f"- {item['label']}{value}{group}{', the main one' if item['focus'] else ''}")
+            lines.append(f"- {item['label']}{value}{group}{' [accent colour]' if item['focus'] else ''}")
     if scene["source"]:
         lines.append(f"\nFrom the paper:\n\"{scene['source']['before']} {scene['source']['quote']} "
                      f"{scene['source']['after']}\"")
@@ -151,6 +151,16 @@ def still(path, duration):
         return f"nothing moves from {first:.1f} to {last:.1f} seconds"
 
 
+def patient(call):
+    """Try again while the session is busy. A command that ends late can start one more short turn."""
+    for _ in range(5):
+        try:
+            return call()
+        except ConflictError:
+            time.sleep(6)
+    return call()
+
+
 def finish(client, session, turn, end, used):
     """Wait until the agent stops working. Past the time limit it is stopped."""
     turns = client.agents.sessions.turns
@@ -203,15 +213,15 @@ def clip(client, agent, folder, i, scene, language, title):
             break
         # One chance to fix it. A clip that was only too still is kept if the new one is worse.
         fixing = True
-        turn = turns.create(id=session, wait=False, input=(
-            f"The app checked your clip and found a problem: {advice}. Fix that, change nothing that already works, "
-            "render again, look at the stills, and stop.")).response_id
+        ask = (f"The app checked your clip and found a problem: {advice}. Fix that, change nothing that already "
+               "works, render again, look at the stills, and stop.")
+        turn = patient(lambda: turns.create(id=session, wait=False, input=ask)).response_id
         note.write_text(json.dumps([session, turn, fixing]))
     if not path.is_file():
         logging.warning("Scene %s uses the built-in picture: %s", i, refused)
     (folder / f"{i}.usage.json").write_text(json.dumps(used, default=lambda u: u.model_dump(mode="json")))
     # Sessions hold text from the paper, so they don't stay on the account.
-    client.agents.sessions.delete(session)
+    patient(lambda: client.agents.sessions.delete(session))
 
 
 def design(root, folder, scenes, language, title, key):
@@ -226,7 +236,9 @@ def design(root, folder, scenes, language, title, key):
         try:
             clip(client, agent, folder, i, scene, language, title)
         except Exception as exc:
-            logging.warning("Scene %s uses the built-in picture (%s)", i, type(exc).__name__)
+            kept = (folder / f"{i}.clip.mp4").is_file()
+            logging.warning("Scene %s %s (%s)", i, "kept its clip, but its session was not closed" if kept
+                            else "uses the built-in picture", type(exc).__name__)
 
     todo = [(i, s) for i, s in enumerate(scenes) if agent and not (folder / f"{i}.clip.mp4").is_file()]
     threads = [Thread(target=work, args=job, daemon=True) for job in todo]

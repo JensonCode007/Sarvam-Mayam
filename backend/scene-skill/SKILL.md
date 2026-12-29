@@ -64,6 +64,7 @@ Hyperframes opens `index.html`, moves one paused GSAP timeline to each frame and
 This explains real research, so a wrong picture is worse than a plain one.
 
 - Use only facts and numbers you were given.
+- Words in [square brackets] are instructions for you. Never write them on the picture.
 - Bars, lines, axes, gauges and percentages are measurements. Draw them only for values listed in the content, to one
   scale that starts at zero, with the number next to each. Never guess a height, even for "better" or "similar".
 - Without values, show the claim with objects instead: a scale that balances, one box next to a hundred, a path that
