@@ -194,7 +194,7 @@ Cloudflare's free plan. The database, uploaded PDFs and scripts stay on the serv
 that folder.
 
 To show a video on the landing page, copy it to where anyone can watch it, then add it to
-`index.html`. Read the script and watch the video first, because it becomes public.
+`index.html` and `about.html`. Read the script and watch the video first, because it becomes public.
 
 ```sh
 python -m backend.bucket ~/SarvamPapers/videos/VIDEO_ID public-name
@@ -246,7 +246,7 @@ To make research papers easier to understand, more accessible, and visually enga
 
 ## Website
 
-The landing page is a static site at the root of this repository: `index.html`, `styles.css`, `script.js` and `fonts/`. There is no build step and nothing to install.
+The landing page is a static site at the root of this repository. `index.html` and `reels.js` are the home page, which plays the public videos like reels. `about.html` and `script.js` explain the project. Both use `styles.css` and `fonts/`. There is no build step and nothing to install.
 
 For local previews serve only the landing page files listed above.
 Serving the repository root directly can expose backend/.env.

@@ -2,179 +2,97 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sarvam Mayam: research papers you can watch</title>
-  <meta name="description" content="Sarvam Mayam turns a research paper into a narrated video, using Sarvam AI for the voice and Hyperframes for the visuals.">
+  <meta name="description" content="Research papers as short narrated videos in English, Hindi and Malayalam. Swipe from one to the next.">
   <meta property="og:title" content="Sarvam Mayam: research papers you can watch">
-  <meta property="og:description" content="Turns a research paper into a narrated video, so you catch what skimming misses.">
+  <meta property="og:description" content="Research papers as short narrated videos in English, Hindi and Malayalam.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#ffd93b">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://mayam-videos.harikrishnac005.workers.dev">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
+<body class="home">
+  <header class="side">
+    <p class="name">Sarvam Mayam</p>
+    <h1>Research papers you can watch</h1>
+    <p class="lede">Five papers, each explained in under two minutes: three in English, one in Hindi and one in Malayalam.</p>
+    <p class="made">Sarvam 105B drafted the scripts, which were then corrected against the papers.</p>
+    <nav aria-label="Main">
+      <a href="about.html">About</a>
+      <a href="https://github.com/JensonCode007/Sarvam-Mayam">Source on GitHub</a>
+    </nav>
+  </header>
 
-  <div class="hero">
-    <header class="bar wrap">
-      <p class="name">Sarvam Mayam</p>
-      <nav aria-label="Main">
-        <a href="#watch">Watch videos</a>
-        <a href="https://github.com/JensonCode007/Sarvam-Mayam">Source on GitHub</a>
-      </nav>
-    </header>
-
-    <main id="main" class="wrap">
-      <h1>Research papers you can watch</h1>
-      <p class="lede">Sarvam Mayam turns a research paper into a narrated video, so you catch what skimming misses.</p>
-
-      <figure class="demo" id="demo">
-        <div class="stage">
-          <article class="paper" aria-label="Abstract of Attention Is All You Need, with three key phrases highlighted">
-            <h2>Attention Is All You Need</h2>
-            <p class="authors">Vaswani et al., 2017</p>
-            <p class="abstract">The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, <mark>based solely on attention mechanisms</mark>, <mark>dispensing with recurrence and convolutions entirely</mark>. Experiments on two machine translation tasks show these models to be superior in quality while being <mark>more parallelizable</mark> and requiring significantly less time to train.</p>
-          </article>
-
-          <div class="screen">
-            <svg class="drawing" viewBox="0 0 640 230" role="img" aria-label="Arcs run from the word it to every other word in the sentence The bird sang because it was happy. The arc to bird is the thickest.">
-              <g class="arcs" fill="none" stroke-linecap="round">
-                <path pathLength="1" d="M405 160 Q232 -60 60 160"/>
-                <path pathLength="1" d="M405 160 Q310 40 215 160"/>
-                <path pathLength="1" d="M405 160 Q362 100 320 160"/>
-                <path pathLength="1" d="M405 160 Q440 110 475 160"/>
-                <path pathLength="1" d="M405 160 Q482 60 560 160"/>
-                <path pathLength="1" class="main" d="M405 160 Q270 -20 135 160"/>
-              </g>
-              <g class="words" text-anchor="middle">
-                <text x="60" y="196">The</text>
-                <text x="135" y="196" class="key">bird</text>
-                <text x="215" y="196">sang</text>
-                <text x="320" y="196">because</text>
-                <text x="405" y="196" class="key">it</text>
-                <text x="475" y="196">was</text>
-                <text x="560" y="196">happy</text>
-              </g>
-            </svg>
-            <svg class="wave" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <p class="caption">Every word looks at every other word at once. That is how the model can tell that “it” means the bird.</p>
-          </div>
-        </div>
-
-        <div class="controls" hidden>
-          <button type="button" class="play">Play</button>
-          <div class="track">
-            <input type="range" min="0" max="5" step="0.01" value="5" aria-label="Paper to video progress">
-            <ol class="stops">
-              <li><button type="button">Upload</button></li>
-              <li><button type="button">Extract</button></li>
-              <li><button type="button">Narrate</button></li>
-              <li><button type="button">Draw</button></li>
-              <li><button type="button">Combine</button></li>
-            </ol>
-          </div>
-        </div>
-        <figcaption>An illustration of the idea, made by hand for this page. It is not output from the app.</figcaption>
-      </figure>
-    </main>
+  <div class="tools" hidden>
+    <button type="button" class="up" aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+    <p class="count" role="status"></p>
+    <button type="button" class="down" aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button type="button" class="mute" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </div>
 
-  <section class="watch" aria-labelledby="watch">
-    <div class="wrap">
-      <h2 id="watch">Watch five papers</h2>
-      <p>Made with Sarvam Mayam. Sarvam 105B drafted the scripts, which were then corrected against the papers.</p>
-    </div>
-    <ul class="reels">
-      <li>
-        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/attention.jpg" aria-label="How the Transformer reads a whole sentence at once, in English">
-          <source src="https://mayam-videos.harikrishnac005.workers.dev/public/attention.mp4" type="video/mp4">
-        </video>
-        <h3>How the Transformer reads a whole sentence at once</h3>
-        <p>English, 1:18</p>
-        <p><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Vaswani et al., 2017</p>
-      </li>
-      <li>
-        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/lora.jpg" aria-label="How to teach a giant AI a new job cheaply, in English">
-          <source src="https://mayam-videos.harikrishnac005.workers.dev/public/lora.mp4" type="video/mp4">
-        </video>
-        <h3>How to teach a giant AI a new job cheaply</h3>
-        <p>English, 1:42</p>
-        <p><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>, Hu et al., 2021</p>
-      </li>
-      <li>
-        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/rag.jpg" aria-label="Why an AI should look things up first, in Malayalam">
-          <source src="https://mayam-videos.harikrishnac005.workers.dev/public/rag.mp4" type="video/mp4">
-        </video>
-        <h3>Why an AI should look things up first</h3>
-        <p>Malayalam, 1:13</p>
-        <p><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Lewis et al., 2020</p>
-      </li>
-      <li>
-        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/chain-of-thought.jpg" aria-label="Why showing the working triples a math score, in Hindi">
-          <source src="https://mayam-videos.harikrishnac005.workers.dev/public/chain-of-thought.mp4" type="video/mp4">
-        </video>
-        <h3>Why showing the working triples a math score</h3>
-        <p>Hindi, 1:14</p>
-        <p><a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>, Wei et al., 2022</p>
-      </li>
-      <li>
-        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/vit.jpg" aria-label="How a text model learned to see, in English">
-          <source src="https://mayam-videos.harikrishnac005.workers.dev/public/vit.mp4" type="video/mp4">
-        </video>
-        <h3>How a text model learned to see</h3>
-        <p>English, 1:23</p>
-        <p><a href="https://arxiv.org/abs/2010.11929">An Image Is Worth 16x16 Words</a>, Dosovitskiy et al., 2020</p>
-      </li>
-    </ul>
-  </section>
-
-  <section class="how wrap" aria-labelledby="how">
-    <h2 id="how">How a paper becomes a video</h2>
-    <ol>
-      <li><h3>Upload</h3><p>You add the research paper you want to understand.</p></li>
-      <li><h3>Extract</h3><p>The relevant content and key concepts are pulled out of the text.</p></li>
-      <li><h3>Narrate</h3><p>Sarvam Bulbul V4 reads the explanation aloud.</p></li>
-      <li><h3>Draw</h3><p>An AI agent designs an animation for each part, timed to the narration, and Hyperframes draws it.</p></li>
-      <li><h3>Combine</h3><p>Audio and visuals are joined into one interactive video.</p></li>
-    </ol>
-  </section>
-
-  <section class="why wrap" aria-labelledby="why">
-    <h2 id="why">You should still read the paper</h2>
-    <div>
-      <p>Getting through a stack of papers is tiring. Skimming saves time, but important information gets missed along the way.</p>
-      <p>Sarvam Mayam is meant to replace the skim. The depth and detail stay in the original paper, and the video helps you get there, especially if you learn better by seeing.</p>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap">
-      <p class="motto"><span>Less time skimming,</span> <span>more time understanding.</span></p>
-      <div class="status">
-        <p>Sarvam Mayam is in development, and paper upload isn’t open yet.</p>
-        <p><a href="https://github.com/JensonCode007/Sarvam-Mayam">Follow the project on GitHub</a></p>
+  <main class="feed" tabindex="0" aria-label="Paper videos">
+    <article class="reel" id="attention">
+      <div class="frame">
+        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/attention.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/attention.mp4"></video>
+        <div class="details">
+          <h2>How the Transformer reads a whole sentence at once</h2>
+          <p>English, 1:18</p>
+          <p><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Vaswani et al., 2017</p>
+        </div>
       </div>
-    </div>
-  </footer>
+    </article>
+    <article class="reel" id="lora">
+      <div class="frame">
+        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/lora.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/lora.mp4"></video>
+        <div class="details">
+          <h2>How to teach a giant AI a new job cheaply</h2>
+          <p>English, 1:42</p>
+          <p><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>, Hu et al., 2021</p>
+        </div>
+      </div>
+    </article>
+    <article class="reel" id="rag">
+      <div class="frame">
+        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/rag.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/rag.mp4"></video>
+        <div class="details">
+          <h2>Why an AI should look things up first</h2>
+          <p>Malayalam, 1:13</p>
+          <p><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Lewis et al., 2020</p>
+        </div>
+      </div>
+    </article>
+    <article class="reel" id="chain-of-thought">
+      <div class="frame">
+        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/chain-of-thought.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/chain-of-thought.mp4"></video>
+        <div class="details">
+          <h2>Why showing the working triples a math score</h2>
+          <p>Hindi, 1:14</p>
+          <p><a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>, Wei et al., 2022</p>
+        </div>
+      </div>
+    </article>
+    <article class="reel" id="vit">
+      <div class="frame">
+        <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/vit.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/vit.mp4"></video>
+        <div class="details">
+          <h2>How a text model learned to see</h2>
+          <p>English, 1:23</p>
+          <p><a href="https://arxiv.org/abs/2010.11929">An Image Is Worth 16x16 Words</a>, Dosovitskiy et al., 2020</p>
+        </div>
+      </div>
+    </article>
+  </main>
 
-  <dialog class="viewer" id="viewer" aria-label="Paper videos">
-    <div class="tools">
-      <p class="count" role="status"></p>
-      <button type="button" class="up" aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
-      <button type="button" class="down" aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      <button type="button" class="mute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-      <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-    <div class="feed" tabindex="-1"></div>
-    <div class="player">
-      <video playsinline loop></video>
-      <button type="button" class="tap" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
-      <p class="say" role="status"></p>
-      <input type="range" min="0" max="1000" value="0" aria-label="Position in the video">
-    </div>
-  </dialog>
+  <div class="player" hidden>
+    <video playsinline loop muted></video>
+    <button type="button" class="tap" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <p class="say" role="status"></p>
+    <input type="range" min="0" max="1000" value="0" aria-label="Position in the video">
+  </div>
 
-  <script src="script.js"></script>
+  <script src="reels.js"></script>
 </body>
 </html>
