@@ -104,10 +104,201 @@
   render(STEPS.length);
 })();
 
-// Only one video plays at a time.
+// Opens the videos full screen, one after another like reels.
+// Without this script each video is an ordinary player on the page.
 (() => {
-  const videos = [...document.querySelectorAll(".reels video")];
-  for (const video of videos) {
-    video.addEventListener("play", () => videos.forEach((other) => other !== video && other.pause()));
+  const viewer = document.getElementById("viewer");
+  if (!viewer.showModal) return;
+
+  const cards = [...document.querySelectorAll(".reels li")];
+  const feed = viewer.querySelector(".feed");
+  const player = viewer.querySelector(".player");
+  const video = player.querySelector("video");
+  const tap = player.querySelector(".tap");
+  const say = player.querySelector(".say");
+  const seek = player.querySelector("input");
+  const count = viewer.querySelector(".count");
+  const up = viewer.querySelector(".up");
+  const down = viewer.querySelector(".down");
+  const mute = viewer.querySelector(".mute");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  let current = -1; // the video on screen
+  let target = 0; // where the arrows are heading, which can be ahead of the scrolling
+  let blocked = false; // the browser refused to start with sound
+
+  const reels = cards.map((card, i) => {
+    const small = card.querySelector("video");
+    const title = card.querySelector("h3").textContent;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "open";
+    open.setAttribute("aria-label", `Watch: ${title}`);
+    open.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch</span>';
+    open.addEventListener("click", () => show(i));
+    small.controls = false;
+    small.setAttribute("aria-hidden", "true");
+    small.after(open);
+
+    const reel = document.createElement("article");
+    reel.className = "reel";
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    const poster = new Image();
+    poster.alt = "";
+    poster.loading = "lazy";
+    poster.src = small.poster;
+    const about = document.createElement("div");
+    about.className = "about";
+    about.append(...[...card.querySelectorAll("h3, p")].map((part) => part.cloneNode(true)));
+    about.querySelectorAll("a").forEach((link) => {
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.addEventListener("click", () => video.pause());
+    });
+    frame.append(poster, about);
+    reel.append(frame);
+    feed.append(reel);
+    return { reel, frame, source: small.querySelector("source").src };
+  });
+
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  function show(i) {
+    viewer.showModal();
+    history.pushState({ viewer: true }, "");
+    feed.scrollTo({ top: reels[i].reel.offsetTop, behavior: "instant" });
+    feed.focus({ preventScroll: true });
+    turnTo(i);
   }
+
+  // One player moves from reel to reel. Phones that allow sound only after a tap then keep it on.
+  function turnTo(i) {
+    if (i === current) return;
+    current = target = i;
+    const held = player.contains(document.activeElement);
+    reels.forEach(({ reel }, n) => (reel.inert = n !== i));
+    reels[i].frame.append(player);
+    if (held) feed.focus({ preventScroll: true });
+    video.src = reels[i].source;
+    seek.value = 0;
+    seek.style.setProperty("--p", 0);
+    count.textContent = `${i + 1} of ${reels.length}`;
+    up.setAttribute("aria-disabled", i === 0);
+    down.setAttribute("aria-disabled", i === reels.length - 1);
+    play();
+  }
+
+  async function play() {
+    const source = video.src;
+    if (video.error) video.load();
+    say.textContent = "";
+    player.dataset.state = "loading";
+    try {
+      await video.play();
+    } catch (error) {
+      if (error.name !== "NotAllowedError" || source !== video.src) return;
+      if (video.muted) {
+        player.dataset.state = "paused";
+        return;
+      }
+      blocked = true;
+      video.muted = true;
+      play();
+    }
+  }
+
+  function toggle() {
+    if (blocked && !video.paused) video.muted = false;
+    else if (video.paused || video.error) play();
+    else video.pause();
+  }
+
+  function go(step) {
+    target = Math.min(reels.length - 1, Math.max(0, target + step));
+    feed.scrollTo({ top: reels[target].reel.offsetTop, behavior: calm.matches ? "instant" : "smooth" });
+  }
+
+  function label() {
+    const stopped = player.dataset.state === "paused" || player.dataset.state === "failed";
+    tap.setAttribute("aria-label", blocked ? "Turn sound on" : stopped ? "Play" : "Pause");
+    mute.setAttribute("aria-label", video.muted ? "Turn sound on" : "Mute");
+    mute.classList.toggle("muted", video.muted);
+  }
+
+  function state(name, words = "") {
+    if (current < 0) return;
+    player.dataset.state = name;
+    say.textContent = words;
+    label();
+  }
+
+  video.addEventListener("playing", () => state("playing", blocked ? "Tap for sound" : ""));
+  video.addEventListener("pause", () => video.error || state("paused"));
+  video.addEventListener("waiting", () => state("loading", "Loading"));
+  video.addEventListener("error", () => state("failed", "This video did not load. Tap to try again."));
+  video.addEventListener("volumechange", () => {
+    if (!video.muted && blocked) {
+      blocked = false;
+      say.textContent = "";
+    }
+    label();
+  });
+  video.addEventListener("timeupdate", () => {
+    if (!video.duration) return;
+    const p = video.currentTime / video.duration;
+    seek.value = p * 1000;
+    seek.style.setProperty("--p", p);
+    seek.setAttribute("aria-valuetext", `${clock(video.currentTime)} of ${clock(video.duration)}`);
+  });
+  seek.addEventListener("input", () => {
+    if (!video.duration) return;
+    seek.style.setProperty("--p", seek.value / 1000);
+    video.currentTime = (seek.value / 1000) * video.duration;
+  });
+
+  tap.addEventListener("click", toggle);
+  up.addEventListener("click", () => go(-1));
+  down.addEventListener("click", () => go(1));
+  mute.addEventListener("click", () => (video.muted = !video.muted));
+  viewer.querySelector(".close").addEventListener("click", () => viewer.close());
+
+  viewer.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const act = {
+      ArrowDown: () => go(1),
+      PageDown: () => go(1),
+      ArrowUp: () => go(-1),
+      PageUp: () => go(-1),
+      m: () => (video.muted = !video.muted),
+      // On a button or link, Space presses it.
+      " ": event.target === feed || event.target === seek ? toggle : null,
+    }[event.key];
+    if (!act) return;
+    event.preventDefault();
+    act();
+  });
+
+  const seen = new IntersectionObserver(
+    (entries) => entries.forEach((entry) => {
+      if (viewer.open && entry.intersectionRatio >= 0.9) turnTo(reels.findIndex(({ reel }) => reel === entry.target));
+    }),
+    { root: feed, threshold: 0.9 }
+  );
+  reels.forEach(({ reel }) => seen.observe(reel));
+  // Stay on the same video when the phone is turned.
+  new ResizeObserver(() => {
+    if (current >= 0) feed.scrollTo({ top: reels[current].reel.offsetTop, behavior: "instant" });
+  }).observe(feed);
+
+  // The phone's back button closes the viewer instead of leaving the page.
+  viewer.addEventListener("close", () => {
+    current = -1;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    if (history.state?.viewer) history.back();
+  });
+  addEventListener("popstate", () => viewer.open && viewer.close());
+  if (history.state?.viewer) history.replaceState(null, "");
 })();

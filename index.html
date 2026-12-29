@@ -158,6 +158,23 @@
     </div>
   </footer>
 
+  <dialog class="viewer" id="viewer" aria-label="Paper videos">
+    <div class="tools">
+      <p class="count" role="status"></p>
+      <button type="button" class="up" aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+      <button type="button" class="down" aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button type="button" class="mute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="feed" tabindex="-1"></div>
+    <div class="player">
+      <video playsinline loop></video>
+      <button type="button" class="tap" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <p class="say" role="status"></p>
+      <input type="range" min="0" max="1000" value="0" aria-label="Position in the video">
+    </div>
+  </dialog>
+
   <script src="script.js"></script>
 </body>
 </html>
