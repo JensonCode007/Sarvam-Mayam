@@ -103,3 +103,11 @@
   demo.querySelector(".controls").hidden = false;
   render(STEPS.length);
 })();
+
+// Only one video plays at a time.
+(() => {
+  const videos = [...document.querySelectorAll(".reels video")];
+  for (const video of videos) {
+    video.addEventListener("play", () => videos.forEach((other) => other !== video && other.pause()));
+  }
+})();

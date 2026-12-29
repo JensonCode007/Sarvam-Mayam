@@ -19,8 +19,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body, h1, h2, h3, p, ol, figure { margin: 0; }
-ol { padding: 0; list-style: none; }
+body, h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
 
 body {
   background: var(--paper);
@@ -54,6 +54,7 @@ a:hover { text-decoration-thickness: 2px; }
 .hero { background: var(--marker); padding-bottom: clamp(2rem, 4vw, 3.5rem); }
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 1.25rem; }
 .name { font-weight: 700; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 
 h1 { font-size: clamp(3.25rem, 8.6vw, 8rem); line-height: 0.92; margin-top: clamp(1rem, 2.5vw, 2rem); }
 .lede { max-width: 36rem; margin-top: 1rem; font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.35; }
@@ -118,6 +119,27 @@ input[type="range"]::-moz-range-thumb { width: 1.4rem; height: 1.4rem; border: 0
 .stops button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .stops [aria-current] { font-weight: 700; }
 figcaption { margin-top: 0.5rem; font-size: 1rem; }
+
+/* Watch */
+.watch { padding-top: clamp(4rem, 9vw, 8rem); }
+.watch h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); line-height: 1; }
+.watch .wrap p { max-width: 38rem; margin-top: 1rem; font-size: 1.25rem; line-height: 1.4; }
+.reels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(14rem, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  max-width: 84rem;
+  margin: clamp(1.75rem, 3.5vw, 3rem) auto 0;
+  padding-inline: var(--gutter);
+  padding-bottom: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+}
+.reels li { scroll-snap-align: start; }
+.reels video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: var(--screen); }
+.reels h3 { margin-top: 1rem; font-size: 1.6rem; line-height: 1.05; }
+.reels p { margin-top: 0.4rem; font-size: 1rem; line-height: 1.35; }
 
 /* How */
 .how { padding-block: clamp(4rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem); }
