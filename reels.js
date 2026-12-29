@@ -11,7 +11,7 @@
   const count = tools.querySelector(".count");
   const up = tools.querySelector(".up");
   const down = tools.querySelector(".down");
-  const mute = tools.querySelector(".mute");
+  const mute = player.querySelector(".mute");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   let current = -1; // the video on screen
@@ -29,7 +29,7 @@
     poster.src = plain.poster;
     const source = plain.src;
     plain.replaceWith(poster);
-    reel.querySelectorAll("a").forEach((link) => {
+    reel.querySelectorAll('a[href^="http"]').forEach((link) => {
       link.target = "_blank";
       link.rel = "noopener";
       link.addEventListener("click", () => video.pause());

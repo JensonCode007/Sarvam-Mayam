@@ -8,29 +8,19 @@
   <meta property="og:title" content="Sarvam Mayam: research papers you can watch">
   <meta property="og:description" content="Research papers as short narrated videos in English, Hindi and Malayalam.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#ffd93b">
+  <meta name="theme-color" content="#14171c">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://mayam-videos.harikrishnac005.workers.dev">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="home">
-  <header class="side">
-    <p class="name">Sarvam Mayam</p>
-    <h1>Research papers you can watch</h1>
-    <p class="lede">Five papers, each explained in under two minutes: three in English, one in Hindi and one in Malayalam.</p>
-    <p class="made">Sarvam 105B drafted the scripts, which were then corrected against the papers.</p>
-    <nav aria-label="Main">
-      <a href="about.html">About</a>
-      <a href="https://github.com/JensonCode007/Sarvam-Mayam">Source on GitHub</a>
-    </nav>
-  </header>
+  <h1 class="unseen">Sarvam Mayam: research papers you can watch</h1>
 
   <div class="tools" hidden>
     <button type="button" class="up" aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
     <p class="count" role="status"></p>
     <button type="button" class="down" aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-    <button type="button" class="mute" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </div>
 
   <main class="feed" tabindex="0" aria-label="Paper videos">
@@ -38,6 +28,7 @@
       <div class="frame">
         <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/attention.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/attention.mp4"></video>
         <div class="details">
+          <a class="by" href="about.html" aria-label="About Sarvam Mayam"><img src="favicon.svg" width="28" height="28" alt="">Sarvam Mayam</a>
           <h2>How the Transformer reads a whole sentence at once</h2>
           <p>English, 1:18</p>
           <p><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Vaswani et al., 2017</p>
@@ -48,6 +39,7 @@
       <div class="frame">
         <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/lora.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/lora.mp4"></video>
         <div class="details">
+          <a class="by" href="about.html" aria-label="About Sarvam Mayam"><img src="favicon.svg" width="28" height="28" alt="">Sarvam Mayam</a>
           <h2>How to teach a giant AI a new job cheaply</h2>
           <p>English, 1:42</p>
           <p><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>, Hu et al., 2021</p>
@@ -58,6 +50,7 @@
       <div class="frame">
         <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/rag.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/rag.mp4"></video>
         <div class="details">
+          <a class="by" href="about.html" aria-label="About Sarvam Mayam"><img src="favicon.svg" width="28" height="28" alt="">Sarvam Mayam</a>
           <h2>Why an AI should look things up first</h2>
           <p>Malayalam, 1:13</p>
           <p><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Lewis et al., 2020</p>
@@ -68,6 +61,7 @@
       <div class="frame">
         <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/chain-of-thought.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/chain-of-thought.mp4"></video>
         <div class="details">
+          <a class="by" href="about.html" aria-label="About Sarvam Mayam"><img src="favicon.svg" width="28" height="28" alt="">Sarvam Mayam</a>
           <h2>Why showing the working triples a math score</h2>
           <p>Hindi, 1:14</p>
           <p><a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>, Wei et al., 2022</p>
@@ -78,6 +72,7 @@
       <div class="frame">
         <video controls playsinline preload="none" width="1080" height="1920" poster="https://mayam-videos.harikrishnac005.workers.dev/public/vit.jpg" src="https://mayam-videos.harikrishnac005.workers.dev/public/vit.mp4"></video>
         <div class="details">
+          <a class="by" href="about.html" aria-label="About Sarvam Mayam"><img src="favicon.svg" width="28" height="28" alt="">Sarvam Mayam</a>
           <h2>How a text model learned to see</h2>
           <p>English, 1:23</p>
           <p><a href="https://arxiv.org/abs/2010.11929">An Image Is Worth 16x16 Words</a>, Dosovitskiy et al., 2020</p>
@@ -89,6 +84,7 @@
   <div class="player" hidden>
     <video playsinline loop muted></video>
     <button type="button" class="tap" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <button type="button" class="mute" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <p class="say" role="status"></p>
     <input type="range" min="0" max="1000" value="0" aria-label="Position in the video">
   </div>
