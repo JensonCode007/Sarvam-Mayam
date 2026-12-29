@@ -2,8 +2,13 @@
 !requirements.txt
 !backend/
 !backend/*.py
+!backend/scene-skill/
+!backend/scene-skill/*
 !backend/package.json
 !backend/package-lock.json
+!fonts/
+!fonts/anek-latin.woff2
+!fonts/OFL.txt
 !local_ui/
 !local_ui/index.html
 !tests/

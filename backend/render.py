@@ -1,61 +1,103 @@
 """Render one HTML composition, then mux the narration with FFmpeg."""
 import os
-import json
+import re
+import shutil
 import subprocess
 from html import escape
 from pathlib import Path
 
-CLI = Path(__file__).parent / "node_modules/hyperframes/bin/hyperframes.mjs"
+from . import visuals
+from .config import number
+
+HERE = Path(__file__).parent
+CLI = HERE / "node_modules/hyperframes/bin/hyperframes.mjs"
+FONT = HERE.parent / "fonts/anek-latin.woff2"
+# Silence around each narration clip, in seconds.
+LEAD, TAIL = .25, .45
+# Where a custom picture goes in the 1080 by 1920 frame: under the title, above the caption.
+CLIP_TOP = 375
 
 
 def run(folder, *cmd):
     with (folder / "render.log").open("ab") as log:
-        subprocess.run(cmd, cwd=folder, env={**os.environ, "HYPERFRAMES_NO_TELEMETRY":"1"}, check=True, timeout=900, stdout=log, stderr=log)
+        subprocess.run(cmd, cwd=folder, env={**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1"},
+                       check=True, timeout=1800, stdout=log, stderr=log)
 
 
-def render(folder, scenes, language, update):
-    clips = []
+def length(folder, name):
+    return float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "csv=p=0", name], cwd=folder, timeout=30))
+
+
+def pauses(folder, name):
+    """The seconds at which speech starts again after a short silence."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", name, "-af", "silencedetect=noise=-38dB:d=0.1",
+                          "-f", "null", "-"], cwd=folder, capture_output=True, text=True, timeout=60).stderr
+    return [float(t) for t in re.findall(r"silence_end: ([\d.]+)", log)]
+
+
+def timing(folder, scenes):
+    """Give each scene its start, duration and caption times from its narration."""
     start = 0
-    audio = []
     for i, scene in enumerate(scenes):
-        name = f"{i}.wav"
-        duration = float(subprocess.check_output([
-            "ffprobe", "-v", "error", "-show_entries", "format=duration",
-            "-of", "csv=p=0", name], cwd=folder, timeout=30))
-        audio.extend(["-i", name])
-        scene["start"] = start
-        text = escape(scene["text"])
-        size = 46 if len(text) < 145 else 34
-        clips.append(f"""<section id="s{i}" class="clip" data-start="{start}"
-          data-duration="{duration}" data-track-index="0">
-          <header>SARVAM MAYAM &nbsp; / &nbsp; {language} <span>0{i+1} &nbsp; / &nbsp; 0{len(scenes)}</span></header>
-          <article><h1>{escape(scene['title'])}</h1><div style="font-size:{size}px">{text}</div></article>
-          <footer><b style="width:{100*(i+1)/len(scenes)}%"></b></footer></section>""")
-        start += duration
-    html = f"""<!doctype html><html lang="{language}"><meta charset="utf-8">
-    <style>
-    body{{margin:0;background:#101930;color:#f6f1e6;font:24px 'Segoe UI',sans-serif}}
-    section{{position:absolute;inset:0;background:radial-gradient(circle at 95% 0,#164a54,transparent 54%),#101930;
-    display:flex;flex-direction:column;justify-content:space-between;padding:64px 86px}}
-    header,h1{{color:#82edcf}} header{{letter-spacing:4px}}span{{float:right}}
-    h1{{font-size:52px;margin:0 0 24px;line-height:1.2}}article{{line-height:1.45;overflow-wrap:anywhere}}
-    footer{{background:#ffffff25}}b{{display:block;height:7px;background:#82edcf}}
-    </style><body><main data-no-timeline data-composition-id="paper" data-start="0" data-duration="{start}"
-    data-width="1280" data-height="720" style="position:relative;width:1280px;height:720px">
-    {''.join(clips)}</main>
-    <script>for(const s of document.querySelectorAll('section')){{
-      const a=s.querySelector('article').animate([{{transform:'translateY(24px)',opacity:0}},
-      {{transform:'translateY(0)',opacity:1}}],{{delay:1000*Number(s.dataset.start),duration:420,fill:'both'}});
-    }}</script></body></html>"""
-    (folder / "index.html").write_text(html, encoding="utf8")
-    (folder / "scenes.json").write_text(json.dumps(scenes, ensure_ascii=False), encoding="utf8")
+        spoken = length(folder, f"{i}.wav")
+        scene["start"] = round(start, 3)
+        scene["duration"] = round(LEAD + spoken + TAIL, 3)
+        scene["cues"] = visuals.cues(scene["text"], start + LEAD, spoken, pauses(folder, f"{i}.wav"))
+        start += scene["duration"]
+
+
+def page(scenes, language, title, total):
+    """The composition. Scenes already have start, duration and cues."""
+    clips = []
+    for i, scene in enumerate(scenes):
+        source = scene["source"]
+        where = f"Page {source['page']}" if source and source["page"] else ""
+        custom = scene.get("custom")
+        picture = "" if custom else visuals.picture(scene, scene["start"] + LEAD, scene["duration"] - LEAD - TAIL)
+        clips.append(
+            f'<section id="s{i}" class="clip{" custom" if custom else ""}" data-start="{scene["start"]}" data-duration="{scene["duration"]}" '
+            f'data-track-index="0"><header lang="en"><span>{escape(title)}</span><span>{where}</span></header>'
+            f'<h1>{escape(scene["title"])}</h1>'
+            f'<div class="stage">{picture}</div>'
+            f'{visuals.caption(scene["cues"])}</section>')
+    return (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{visuals.STYLE}</style></head>'
+            f'<body><main data-no-timeline data-composition-id="paper" data-start="0" data-duration="{total}" '
+            f'data-width="720" data-height="1280">{"".join(clips)}</main>'
+            f'<script>{visuals.SCRIPT}</script></body></html>')
+
+
+def render(folder, scenes, language, update, title=""):
+    """Add start, duration and cues to each scene, then write video.mp4."""
+    timing(folder, scenes)
+    total = round(scenes[-1]["start"] + scenes[-1]["duration"], 3)
+    media, chains, picture = [], [], "0:v"
+    for i, scene in enumerate(scenes):
+        media.extend(["-i", f"{i}.wav"])
+        chains.append(f"[{i + 1}:a]adelay={LEAD * 1000:.0f}:all=1,apad=whole_dur={scene['duration']}[a{i}]")
+    # Custom pictures are laid over the page. The last frame holds if a clip is a little short.
+    for n, scene in enumerate([s for s in scenes if s.get("custom")]):
+        media.extend(["-i", f"{scenes.index(scene)}.clip.mp4"])
+        first, last = scene["start"], round(scene["start"] + scene["duration"] - .001, 3)
+        chains.append(f"[{len(scenes) + 1 + n}:v]setpts=PTS-STARTPTS+{first}/TB[c{n}]")
+        chains.append(f"[{picture}][c{n}]overlay=0:{CLIP_TOP}:enable='between(t,{first},{last})'[v{n}]")
+        picture = f"v{n}"
+    encode = ["copy"] if picture == "0:v" else ["libx264", "-crf", "18", "-preset", "fast", "-g", "48",
+                                                "-pix_fmt", "yuv420p"]
+    shutil.copyfile(FONT, folder / FONT.name)
+    (folder / "index.html").write_text(page(scenes, language, title, total), encoding="utf8")
     update("draw")
     run(folder, "node", str(CLI), "render", ".", "-o", "frames.mp4", "--workers", "1",
-        "--fps", "12", "--quality", "draft")
+        "--fps", str(number("MAYAM_FPS", 24)), "--quality", "looks", "--keyframe-interval", "2",
+        "--resolution", "portrait")
     update("combine")
-    inputs = "".join(f"[{i+1}:a]" for i in range(len(scenes)))
-    run(folder, "ffmpeg", "-v", "error", "-i", "frames.mp4", *audio,
-        "-filter_complex", inputs + f"concat=n={len(scenes)}:v=0:a=1[a]",
-        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
+    joined = "".join(f"[a{i}]" for i in range(len(scenes)))
+    run(folder, "ffmpeg", "-y", "-v", "error", "-i", "frames.mp4", *media, "-filter_complex",
+        ";".join(chains) + f";{joined}concat=n={len(scenes)}:v=0:a=1[a]",
+        "-map", picture if picture == "0:v" else f"[{picture}]", "-map", "[a]", "-c:v", *encode, "-c:a", "aac",
         "-movflags", "+faststart", "video.mp4")
-
+    # A frame near the end of the first scene, when its picture is complete.
+    run(folder, "ffmpeg", "-y", "-v", "error", "-ss", str(round(scenes[0]["duration"] * .85, 3)), "-i", "video.mp4",
+        "-frames:v", "1", "-vf", "scale=540:-2", "-q:v", "4", "poster.jpg")
+    (folder / "frames.mp4").unlink()

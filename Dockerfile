@@ -12,7 +12,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/package*.json ./backend/
 RUN cd backend && npm ci --no-audit --no-fund
 COPY backend/*.py ./backend/
+COPY backend/scene-skill/ ./backend/scene-skill/
 COPY local_ui/index.html ./local_ui/
+COPY fonts/anek-latin.woff2 fonts/OFL.txt ./fonts/
 COPY tests/*.py ./tests/
 USER node
 RUN python -m unittest -q

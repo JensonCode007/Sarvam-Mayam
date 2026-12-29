@@ -1,0 +1,10 @@
+{
+  "name": "mayam-videos",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Request logs would hold signed links, so they stay off.
+  "observability": { "enabled": false },
+  "r2_buckets": [{ "binding": "VIDEOS", "bucket_name": "mayam-videos" }]
+}

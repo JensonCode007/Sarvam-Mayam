@@ -5,3 +5,4 @@ uvicorn>=0.48,<1
 httpx>=0.28,<1
 python-multipart>=0.0.32,<1
 python-dotenv>=1,<2
+sarvam-managed-agents>=0.2,<0.3

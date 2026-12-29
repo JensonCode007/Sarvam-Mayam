@@ -1,104 +1,661 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sarvam Mayam · Local studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15161a">
+<title>Sarvam Mayam</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffd93b' d='M0 0h32v32H0z'/><path fill='%23fff' d='M6 5h20v22H6z'/><path fill='%2315161a' d='M12 10v12l10-6z'/></svg>">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f4f2;color:#152740;font:16px/1.5 system-ui}
-main{max-width:1080px;margin:5vh auto;padding:0 24px}
-header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-a{color:#176357}h1{font:normal clamp(34px,5vw,56px) Georgia;margin:32px 0}
-section{display:grid;grid-template-columns: minmax(0,4fr) minmax(0,5fr);gap:20px}
-form,aside{border-radius:18px;background:white;padding:24px;border:1px solid #dce4df;min-width:0}
-label{font-weight:600;display:block;margin:0 0 15px}
-select,input,textarea,button{width:100%;font:inherit;padding:10px;border:1px solid #ccd6d2;background:#fafbf9;border-radius:9px;margin-top:6px;color:inherit}
-button{background:#136758;color:white;cursor:pointer;border:0;padding:12px}
-button:disabled{opacity:.5;cursor:wait}
-small,p{color:#506172}video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#101930}
-#chapters button{text-align:left;background:#edf6f1;color:#164d47}
-@media(max-width:760px){section{grid-template-columns:1fr}}
+@font-face{font-family:"Anek Latin";src:url("/fonts/anek-latin.woff2") format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:dark;--marker:#ffd93b;--ink:#15161a;--around:#0c0d0f;--sheet:#1f2126;--line:#383b44;--field:#7d808c;--soft:#b3b6c0;--bad:#ff9d94;--nav:3.5rem}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body,h1,h2,h3,p,ol,ul,fieldset{margin:0}
+ol,ul{padding:0;list-style:none}
+fieldset{border:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+body{overflow:hidden;background:var(--ink);color:#fff;font:400 1.0625rem/1.5 "Anek Latin",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-stretch:75%;font-weight:700;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+svg.i{width:1.75rem;height:1.75rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* App frame: feed above, tabs below. On wide screens the tabs move to the left. */
+#app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+nav{display:grid;grid-template-columns:repeat(3,1fr);height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);order:2}
+nav p{display:none}
+nav button{display:grid;justify-items:center;align-content:center;gap:.05rem;font-size:.8125rem;line-height:1.2;color:var(--soft)}
+nav button[aria-current]{color:#fff;font-weight:600}
+nav svg.i{width:1.5rem;height:1.5rem}
+
+#feed{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;container-type:size;scrollbar-width:none;outline-offset:-3px}
+#feed::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;justify-items:center}
+.frame{position:relative;height:100%;width:100%;max-width:max(56.25cqh,18rem);background:var(--ink)}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top}
+.frame video.wide{object-position:center}
+.tap{position:absolute;inset:0;width:100%;display:grid;place-items:center;outline-offset:-6px}
+.tap svg{width:4.5rem;height:4.5rem;fill:#fff;opacity:0;transform:scale(1.25);transition:opacity .15s,transform .15s;filter:drop-shadow(0 1px 6px #0009)}
+.paused .tap svg{opacity:.92;transform:none}
+.sound{position:absolute;bottom:5rem;left:6.1%;background:#fff;color:var(--ink);font-weight:600;padding:.45rem 1rem;border-radius:2rem;pointer-events:none;white-space:nowrap}
+.rail{position:absolute;right:.35rem;bottom:2.1rem;display:grid;gap:.15rem;justify-items:center}
+.rail>*{display:grid;justify-items:center;min-width:3.25rem;min-height:3rem;align-content:center;font-size:.8125rem;line-height:1.25;text-decoration:none;text-shadow:0 1px 3px #000a}
+.rail svg.i{filter:drop-shadow(0 1px 2px #0008)}
+.foot{position:absolute;left:6.1%;right:4.25rem;bottom:1.9rem;padding-bottom:.35rem;pointer-events:none}
+.foot button{pointer-events:auto;display:block;width:100%;text-align:left;min-height:2.75rem;font-size:.9375rem;line-height:1.35;color:#e6e7eb}
+.foot span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foot b{font-weight:600;color:#fff}
+.parts{position:absolute;left:6.1%;right:6.1%;bottom:0;display:flex;gap:.25rem}
+.parts button{flex:1 1 0;height:1.9rem;display:grid;align-items:center;min-width:.75rem}
+.parts i{display:block;height:3px;border-radius:2px;background:#ffffff59;overflow:hidden;transition:height .12s}
+.parts button:hover i{height:6px}
+.parts u{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+.work{position:absolute;inset:0;display:grid;align-content:center;gap:1.4rem;padding:1.5rem 1.75rem}
+.work h2{font-size:2.1rem;overflow-wrap:anywhere}
+.work ol{display:grid;gap:.5rem;font-size:1.25rem;color:#8d909c}
+.work .past{color:#fff}
+.work .now{color:var(--marker);font-weight:700}
+.turn{display:none}
+
+.main{display:block;width:100%;min-height:3.1rem;padding:.4rem 1.4rem;background:var(--marker);color:var(--ink);font-weight:700;font-size:1.125rem;border-radius:.5rem}
+.main:hover:enabled{background:#ffe46b}
+.main:disabled{opacity:.6}
+
+/* Sheets slide up on phones and sit to the side on wide screens. */
+dialog{border:0;padding:0;color:#fff;background:var(--sheet);width:100%;max-width:none;max-height:min(88dvh,48rem);margin:auto 0 0;border-radius:1rem 1rem 0 0;overscroll-behavior:contain}
+dialog[open]{display:flex;flex-direction:column;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+#script-sheet{max-height:62dvh}
+#script-sheet::backdrop{background:none}
+dialog::backdrop{background:#000a}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem .75rem .6rem 1.25rem}
+.top h2{font-size:1.6rem;overflow-wrap:anywhere}
+.close{width:2.75rem;height:2.75rem;display:grid;place-items:center;flex:none}
+.body{overflow:auto;padding:.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom))}
+
+form{display:grid;gap:1.35rem}
+legend,.label{padding:0;font-weight:600;margin-bottom:.4rem;display:block}
+input[type=password],input[type=search],input[type=file],select,textarea{width:100%;min-height:2.85rem;padding:.5rem .75rem;border:1px solid var(--field);border-radius:.5rem;background:var(--ink);font-size:1.0625rem}
+textarea{min-height:5rem;resize:vertical;display:block}
+::placeholder{color:#9a9da8;opacity:1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.25rem;border-radius:.6rem;background:var(--ink)}
+.tabs label{position:relative;text-align:center;padding:.45rem .25rem;border-radius:.4rem;color:var(--soft)}
+.tabs input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tabs label:has(:checked){background:#fff;color:var(--ink);font-weight:600}
+.tabs label:has(:focus-visible){outline:3px solid var(--marker);outline-offset:1px}
+.panel{margin-top:.8rem;display:grid;gap:.6rem}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+.find button{border:1px solid var(--field);border-radius:.5rem;padding:0 1.1rem;font-weight:600}
+.choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.05rem .75rem;padding:.7rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+.choice input{accent-color:var(--marker);width:1.15rem;height:1.15rem;margin:.2rem 0 0}
+.choice span{font-weight:600;line-height:1.3}
+.choice small{grid-column:2;font-size:.95rem;color:var(--soft);line-height:1.35}
+.choice:has(:disabled){cursor:not-allowed}
+.choice:has(:disabled) span{color:var(--soft)}
+#results{max-height:17rem;overflow:auto}
+#live-options{display:grid;gap:1.35rem}
+.error{color:var(--bad);font-weight:600}
+.error:empty{display:none}
+.note{color:var(--soft)}
+.link{padding:.6rem 0;text-decoration:underline;text-underline-offset:.2em}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem .4rem}
+.tile{display:grid;align-content:start}
+.cover{position:relative;aspect-ratio:9/16;width:100%;overflow:hidden;border-radius:.4rem;background:var(--ink);display:grid;align-content:center;text-align:left;padding:.6rem;font-size:.9375rem;line-height:1.25;color:var(--soft)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile p{font-size:.9375rem;font-weight:600;line-height:1.25;margin-top:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile small{font-size:.875rem;color:var(--soft);line-height:1.35}
+.tile .link{text-align:left;font-size:.875rem;min-height:2.5rem;padding:.4rem 0}
+
+.scenes>li{border-left:4px solid transparent;padding:.2rem 0 .2rem .9rem}
+.scenes>.on{border-color:var(--marker)}
+.jump{display:grid;grid-template-columns:3rem minmax(0,1fr);width:100%;min-height:2.75rem;align-items:center;text-align:left;font-size:1.125rem;font-weight:600;line-height:1.35}
+.jump time{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.jump b{font-weight:inherit}
+.cue{color:var(--soft);line-height:1.55;text-decoration:none}
+.cue:hover,.jump:hover b{text-decoration:underline;text-underline-offset:.2em}
+.cue.on{color:#fff;font-weight:600}
+.proof{font:400 1.05rem/1.45 "Times New Roman",Times,serif;background:#fff;color:var(--ink);padding:.7rem .9rem;margin:.6rem 0 .3rem}
+.scenes .link{display:inline-block;padding:.35rem 0 .6rem}
+.scenes+.note{margin-top:1rem}
+
+#gate{height:100dvh;max-width:24rem;margin:auto;padding:0 1.25rem;align-content:center}
+#gate h1{font-size:2.6rem}
+
+@media (min-width:56rem){
+  body{background:var(--around)}
+  #app{grid-template-rows:none;grid-template-columns:15rem minmax(0,1fr)}
+  nav{order:0;height:auto;display:block;padding:1.75rem 1rem;border:0;border-right:1px solid var(--line)}
+  nav p{display:block;font-stretch:75%;font-weight:700;font-size:1.6rem;letter-spacing:-.01em;padding:0 .75rem 1.75rem}
+  nav button{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:.9rem;width:100%;min-height:3.1rem;padding:0 .75rem;border-radius:.5rem;font-size:1.0625rem}
+  nav button:hover{background:var(--sheet)}
+  nav svg.i{width:1.75rem;height:1.75rem}
+  .reel{padding-block:1.25rem}
+  .frame{max-width:calc((100cqh - 2.5rem)*.5625);border-radius:.75rem}
+  .frame video,.tap{border-radius:.75rem}
+  .rail{right:auto;left:calc(100% + 1rem);bottom:0;gap:.9rem}
+  .rail>*{text-shadow:none}
+  .foot{right:6.1%}
+  body:has(#script-sheet[open]) #app{padding-right:27rem}
+  body:has(#script-sheet[open]) .turn{display:none}
+  .turn{display:grid;gap:.75rem;position:fixed;right:1.75rem;top:50%;translate:0 -50%}
+  .turn button{width:3.25rem;height:3.25rem;border-radius:50%;background:#2b2e36;display:grid;place-items:center}
+  .turn button:hover:enabled{background:#3b3f4a}
+  .turn button:disabled{opacity:.35}
+  dialog{width:27rem;height:100dvh;max-height:none!important;margin:0 0 0 auto;border-radius:0}
+  @keyframes up{from{transform:translateX(3rem);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}.tap svg,.parts i{transition:none}}
 </style>
-<main>
-<header><strong>Sarvam Mayam &nbsp; / &nbsp; Local studio</strong><a href="/docs">API docs</a></header>
-<h1>Turn a paper into a video</h1>
-<section>
-<form>
-<label>Paper source<select id="source"><option value="">Upload PDF</option></select></label>
-<label id="upload">PDF · up to 50 MiB<input id="pdf" type="file" accept=".pdf" required></label>
-<label>Processing<select id="mode"><option value="preview">Local preview · English</option><option value="live">Live · Sarvam 105B</option></select></label>
-<label>Video language<select id="language"></select></label>
-<label id="focus" hidden>What should the agent explain?<textarea maxlength="600" placeholder="Explain the method for a beginner"></textarea></label>
-<p id="note"></p>
-<button id="submit">Create video</button>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-watch" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M10 8.5v7l5.5-3.5z"/></symbol>
+  <symbol id="i-make" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-mine" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 12h18"/></symbol>
+  <symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-script" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 2.5h8.5L19 7v14.5H6zM14 2.5V7.5h5M9 12h7M9 16h7"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3.5v12M7 11l5 5 5-5M4.5 20.5h15"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+</svg>
+
+<form id="gate" hidden>
+  <h1>Sarvam Mayam</h1>
+  <label><span class="label">Access key</span><input type="password" id="secret" autocomplete="current-password" required></label>
+  <p class="error" role="alert" id="gate-error"></p>
+  <button class="main">Sign in</button>
 </form>
-<aside>
-<video controls playsinline></video>
-<h3 role="status">Waiting for a paper</h3>
-<div id="chapters"></div>
-</aside>
-</section>
-</main>
+
+<div id="app" hidden>
+  <nav aria-label="Main">
+    <p>Sarvam Mayam</p>
+    <button type="button" id="go-watch" aria-current="page"><svg class="i"><use href="#i-watch"/></svg>Watch</button>
+    <button type="button" id="go-make"><svg class="i"><use href="#i-make"/></svg>Make</button>
+    <button type="button" id="go-mine"><svg class="i"><use href="#i-mine"/></svg>Your videos</button>
+  </nav>
+  <main id="feed" tabindex="0" aria-label="Videos"></main>
+  <div class="turn">
+    <button type="button" id="prev" aria-label="Previous video"><svg class="i"><use href="#i-up"/></svg></button>
+    <button type="button" id="next" aria-label="Next video"><svg class="i"><use href="#i-down"/></svg></button>
+  </div>
+</div>
+
+<dialog id="make-sheet" aria-labelledby="make-title">
+  <div class="top"><h2 id="make-title">Make a video</h2><button type="button" class="close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="body"><form id="make">
+    <fieldset>
+      <legend>Paper</legend>
+      <div class="tabs">
+        <label><input type="radio" name="from" value="search" checked>Search</label>
+        <label><input type="radio" name="from" value="upload">Upload</label>
+        <label><input type="radio" name="from" value="saved">Saved</label>
+      </div>
+      <div class="panel" data-from="search">
+        <select id="source" aria-label="Where to search"><option value="arxiv">arXiv</option><option value="europepmc">Europe PMC</option></select>
+        <div class="find"><input type="search" id="query" aria-label="Title, topic or paper ID" placeholder="Title, topic or paper ID" maxlength="300"><button type="button" id="find">Search</button></div>
+        <div id="results"></div>
+      </div>
+      <div class="panel" data-from="upload" hidden>
+        <label><span class="label">PDF, up to 50 MiB</span><input type="file" id="pdf" accept=".pdf,application/pdf"></label>
+        <p class="note">Scanned pages can’t be read.</p>
+      </div>
+      <div class="panel" data-from="saved" hidden><select id="saved" aria-label="Saved paper"></select></div>
+    </fieldset>
+    <fieldset>
+      <legend>Video</legend>
+      <label class="choice"><input type="radio" name="mode" value="live"><span>Full explanation</span><small id="live-note"></small></label>
+      <label class="choice"><input type="radio" name="mode" value="custom"><span>Custom animation</span><small>The same explanation, but an agent designs a new animation for each part. Takes several minutes and uses more credits.</small></label>
+      <label class="choice"><input type="radio" name="mode" value="preview"><span>Quick preview</span><small>Reads two excerpts aloud in English with a system voice. Free, and nothing leaves this server.</small></label>
+    </fieldset>
+    <div id="live-options">
+      <label><span class="label">Language</span><select id="language"></select></label>
+      <label><span class="label">What should it focus on? (optional)</span><textarea id="focus" maxlength="600" placeholder="Explain the method for a beginner"></textarea></label>
+    </div>
+    <p class="error" role="alert" id="make-error"></p>
+    <button class="main" id="submit">Make video</button>
+  </form></div>
+</dialog>
+
+<dialog id="mine-sheet" aria-labelledby="mine-title">
+  <div class="top"><h2 id="mine-title">Your videos</h2><button type="button" class="close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="body"><p class="error" role="alert" id="mine-error"></p><ul class="grid"></ul><p class="note" id="none" hidden>No videos yet.</p><button type="button" class="link" id="leave" hidden>Sign out</button></div>
+</dialog>
+
+<dialog id="script-sheet" aria-labelledby="script-title">
+  <div class="top"><h2 id="script-title"></h2><button type="button" class="close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="body"><ol class="scenes"></ol><p class="note" id="plain" hidden></p>
+    <p class="note" id="care">The explanation is written by AI. Check important claims against the paper.</p></div>
+</dialog>
+
 <script type="module">
-const $=s=>document.querySelector(s), source=$('#source'), mode=$('#mode'), language=$('#language'),
-pdf=$('#pdf'), player=$('video'), status=$('h3'), submit=$('#submit')
-async function api(path,opts){
- const response=await fetch(path,opts), data=await response.json()
- if(!response.ok) throw Error(typeof data.detail==='string'?data.detail:'Check the request fields.')
- return data
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const feed = $('#feed'), form = $('#make'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const STAGES = {queued: 'Waiting', extract: 'Reading the paper', explain: 'Writing the script', translate: 'Translating', narrate: 'Recording narration', design: 'Designing animations', draw: 'Drawing', combine: 'Combining'};
+let config, active, timer, clockwork, muted = false, blocked = false;
+
+const make = (tag, props = {}, ...children) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+};
+const icon = name => {
+  const box = document.createElement('template');
+  box.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  return box.content.firstChild;
+};
+const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const chosen = name => form.elements[name].value;
+
+async function api(path, options) {
+  let response;
+  try { response = await fetch(path, options); }
+  catch { throw Error('Can’t reach the server. Check that it is running.'); }
+  if (response.status === 401 && path !== '/session') { gate(); throw Error('Sign in to continue.'); }
+  if (response.status === 204) return;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Check the form and try again.');
+  return data;
 }
-source.onchange=()=>{pdf.required=!source.value;$('#upload').hidden=!!source.value}
-submit.disabled=true
-try{
- const config=await api('/options')
- for(const [code,label] of Object.entries(config.languages))language.add(new Option(label,code))
- mode.onchange=()=>{
-  const preview=mode.value==='preview'
-  if(preview)language.value='en-IN'
-  language.disabled=preview
-  $('#focus').style.display=preview?'none':'block'
-  $('#focus').hidden=preview
-  $('#note').textContent=preview?'Reads a short excerpt with Windows speech. No AI or translation.':
-    config.live?'Sends paper text and the script to Sarvam. Provider charges may apply.':'Set SARVAM_API_KEY in backend/.env and refresh this page.'
-  submit.disabled=!preview&&!config.live
- }
- mode.onchange()
- for(const paper of await api('/papers'))source.add(new Option(paper.title,paper.key))
-}catch(e){status.textContent=e.message}
-$('form').onsubmit=async e=>{
- e.preventDefault()
- const body=new FormData()
- if(source.value)body.set('key',source.value)
- else body.set('file',pdf.files[0])
- body.set('language',language.value)
- body.set('mode',mode.value)
- body.set('instruction',$('textarea').value)
- const fields=document.querySelectorAll('form input,form select,form button,form textarea')
- fields.forEach(el=>el.disabled=true)
- $('#chapters').replaceChildren()
- player.removeAttribute('src');player.load()
- status.textContent='Submitting…'
- try{
-  const job=await api('/videos',{method:'POST',body})
-  for(;;){
-   const result=await api(job.status)
-   if(result.stage==='failed')throw Error(result.error)
-   if(result.stage==='ready'){
-    player.src=result.video
-    status.textContent='Ready · Select a chapter'
-    result.scenes.forEach((scene,i)=>{
-     const button=document.createElement('button')
-     button.textContent=(i+1)+'   '+scene.title
-     button.onclick=()=>{player.currentTime=scene.start;player.play()}
-     $('#chapters').append(button)
-    })
-    break
-   }
-   status.textContent='Processing · '+result.stage
-   await new Promise(resolve=>setTimeout(resolve,1500))
+const send = (path, body) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+
+/* Sign in */
+function gate() {
+  clearTimeout(timer);
+  $$('dialog[open]').forEach(d => d.close());
+  if (active) $('video', active).pause();
+  $('#app').hidden = true;
+  $('#gate').hidden = false;
+}
+$('#gate').onsubmit = async e => {
+  e.preventDefault();
+  $('#gate-error').textContent = '';
+  try { await send('/session', {key: $('#secret').value}); $('#secret').value = ''; await start(); }
+  catch (error) { $('#gate-error').textContent = error.message; }
+};
+$('#leave').onclick = async () => { await api('/session', {method: 'DELETE'}); history.replaceState(null, '', '/'); location.reload(); };
+
+/* Reels */
+function reel(id, title) {
+  const video = make('video', {playsInline: true, loop: true, preload: 'none'});
+  const tap = make('button', {type: 'button', className: 'tap', ariaLabel: 'Play or pause'});
+  tap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  const el = make('article', {className: 'reel', ariaLabel: title}, make('div', {className: 'frame'}, video, tap,
+    make('div', {className: 'work'}, make('h2', {textContent: title}), make('ol'))));
+  el.dataset.id = id;
+  video.onloadedmetadata = () => video.classList.toggle('wide', video.videoWidth > video.videoHeight);
+  video.onplay = video.onpause = () => { el.classList.toggle('paused', video.paused); if (el === active) tick(); };
+  video.onseeked = () => { if (el === active) paint(); };
+  tap.onclick = () => {
+    if (blocked) return sound(false);
+    if (video.paused) play(el); else video.pause();
+  };
+  video.hidden = tap.hidden = true;
+  watcher.observe(el);
+  return el;
+}
+
+function working(el, job) {
+  const names = Object.keys(STAGES).filter(s => (s !== 'translate' || job.language !== 'en-IN') && (s !== 'design' || job.mode === 'custom'));
+  const list = $('.work ol', el);
+  if (list.dataset.stage === job.stage) return;
+  list.dataset.stage = job.stage;
+  list.replaceChildren(...names.map(s => make('li', {textContent: STAGES[s],
+    className: s === job.stage ? 'now' : names.indexOf(s) < names.indexOf(job.stage) ? 'past' : ''})));
+}
+
+function broken(el, message) {
+  el.done = true;
+  $('.work ol', el).replaceWith(make('p', {className: 'error', textContent: message, role: 'alert'}),
+    make('button', {type: 'button', className: 'main', textContent: 'Try another paper', onclick: () => $('#go-make').click()}));
+}
+
+function ready(el, job) {
+  el.done = true;
+  el.job = job;
+  const video = $('video', el), frame = $('.frame', el);
+  $('.work', el).remove();
+  video.hidden = $('.tap', el).hidden = false;
+  video.poster = `/videos/${job.id}/poster`;
+  video.src = job.video;
+  el.classList.add('paused');
+
+  const rail = make('div', {className: 'rail'},
+    make('button', {type: 'button', className: 'volume', onclick: () => sound(!(muted || blocked))}, icon('on'), make('span', {textContent: 'Sound'})),
+    make('button', {type: 'button', onclick: () => script(el)}, icon('script'), 'Script'));
+  if (job.source) rail.append(make('a', {className: 'paper', target: '_blank', rel: 'noopener', href: job.source}, icon('paper'), make('span', {textContent: 'Paper'})));
+  rail.append(make('a', {href: job.video + '?save=1', download: job.title.replace(/[^\p{L}\p{M}\p{N} -]/gu, '').slice(0, 80) + '.mp4'}, icon('save'), 'Save'));
+
+  const foot = make('div', {className: 'foot'}, make('button', {type: 'button', onclick: () => script(el)}, make('span')));
+  const parts = make('div', {className: 'parts'}, ...job.scenes.map((scene, i) => {
+    const button = make('button', {type: 'button', ariaLabel: `Part ${i + 1}: ${scene.title}`, title: scene.title,
+      onclick: () => seek(el, scene.start)}, make('i', {}, make('u')));
+    if (scene.duration) button.style.flexGrow = scene.duration;
+    return button;
+  }));
+  frame.append(foot, rail, parts);
+  if (el === active) begin(el);
+}
+
+const sceneAt = (job, now) => Math.max(0, job.scenes.findLastIndex(s => s.start <= now + .02));
+
+function paint() {
+  const el = active;
+  if (!el?.job) return;
+  const video = $('video', el), {scenes, source} = el.job, now = video.currentTime, at = sceneAt(el.job, now);
+  $$('.parts u', el).forEach((bar, i) => {
+    const from = scenes[i].start, to = scenes[i + 1]?.start ?? (video.duration || from + 1);
+    bar.style.transform = `scaleX(${Math.min(1, Math.max(0, (now - from) / (to - from)))})`;
+  });
+  if (el.at !== at) {
+    el.at = at;
+    const cited = scenes[at].source, page = cited?.page;
+    $('.foot span', el).replaceChildren(...(cited ? [make('b', {textContent: page ? `Page ${page} ` : 'Paper '}), cited.quote]
+      : scenes[at].cues ? ['No matching passage in the paper for this part'] : []));
+    $('.foot button', el).ariaLabel = 'Open the script';
+    const link = $('.paper', el);
+    if (link) { link.href = source + (page ? '#page=' + page : ''); $('span', link).textContent = page ? `Page ${page}` : 'Paper'; }
   }
- }catch(e){status.textContent=e.message}
- finally{fields.forEach(el=>el.disabled=false);mode.onchange()}
+  if ($('#script-sheet').open) follow(at, now);
 }
+function tick() {
+  cancelAnimationFrame(clockwork);
+  paint();
+  if (active?.job && !$('video', active).paused) clockwork = requestAnimationFrame(tick);
+}
+
+async function play(el) {
+  const video = $('video', el);
+  video.muted = muted || blocked;
+  try { await video.play(); }
+  catch (error) {
+    // Browsers refuse sound until the first tap. Start silent and offer it.
+    if (error.name !== 'NotAllowedError' || video.muted) return;
+    blocked = true;
+    video.muted = true;
+    await video.play().catch(() => {});
+  }
+  speaker();
+}
+function seek(el, at) { $('video', el).currentTime = at + .01; play(el); }
+function sound(off) {
+  muted = off;
+  blocked = false;
+  if (active?.job) { $('video', active).muted = off; if ($('video', active).paused) play(active); }
+  speaker();
+}
+function speaker() {
+  const off = muted || blocked;
+  $$('.volume').forEach(b => { $('use', b).setAttribute('href', off ? '#i-off' : '#i-on'); $('span', b).textContent = off ? 'Muted' : 'Sound'; b.ariaLabel = off ? 'Turn sound on' : 'Turn sound off'; });
+  $$('.sound').forEach(p => p.remove());
+  if (blocked && active?.job) $('.frame', active).append(make('p', {className: 'sound', textContent: 'Tap for sound'}));
+}
+
+function begin(el) {
+  if (!el.job) return;
+  if (calm.matches || $('dialog[open]')) paint(); else play(el);
+  const next = el.nextElementSibling;
+  if (next?.job) $('video', next).preload = 'auto';
+}
+async function load(el) {
+  if (!el || el.done || el.loading) return;
+  el.loading = true;
+  try {
+    const job = await api('/videos/' + el.dataset.id);
+    if (job.stage === 'ready') ready(el, job);
+    else if (job.stage === 'failed') broken(el, job.error);
+    else working(el, job);
+  } catch (error) { if (!el.job) broken(el, error.message); }
+  el.loading = false;
+}
+function enter(el) {
+  if (active === el) return;
+  if (active) { const old = $('video', active); old.pause(); if (active.job) old.currentTime = 0; }
+  active = el;
+  if (el.dataset.id) history.replaceState(null, '', '#' + el.dataset.id);
+  $('#prev').disabled = !el.previousElementSibling;
+  $('#next').disabled = !el.nextElementSibling;
+  begin(el);
+  [el, el.nextElementSibling, el.previousElementSibling].forEach(near => near?.dataset.id && load(near));
+}
+const watcher = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) enter(e.target); }), {root: feed, threshold: .6});
+
+// Unfinished videos sit in the feed and turn into the video when it is ready.
+async function poll() {
+  clearTimeout(timer);
+  const open = $$('.reel[data-id]').filter(el => !el.done && $('.work ol', el)?.dataset.stage);
+  await Promise.all(open.map(load));
+  timer = setTimeout(poll, 1500);
+}
+
+function empty() {
+  if ($('.reel')) return;
+  const el = make('article', {className: 'reel'}, make('div', {className: 'frame'}, make('video', {hidden: true}), make('div', {className: 'work'},
+    make('h2', {textContent: 'Watch your first paper'}),
+    make('p', {className: 'note', textContent: 'Pick a research paper and get a short video that explains it.'}),
+    make('button', {type: 'button', className: 'main', textContent: 'Make a video', onclick: () => $('#go-make').click()}))));
+  feed.append(el);
+  watcher.observe(el);
+}
+// Failed videos stay out of the feed, except the one just made, so its error is seen.
+async function sync(made) {
+  const list = await api('/videos');
+  const shown = new Set($$('.reel[data-id]').map(el => el.dataset.id));
+  for (const job of list.filter(j => (j.stage !== 'failed' || j.id === made) && !shown.has(j.id)).reverse()) {
+    const el = reel(job.id, job.title);
+    if (job.stage === 'failed') broken(el, job.error);
+    else if (job.stage !== 'ready') working(el, job);
+    feed.prepend(el);
+  }
+  if ($('.reel[data-id]')) $$('.reel:not([data-id])').forEach(el => el.remove());
+  empty();
+  return list;
+}
+function turn(step) {
+  const to = step > 0 ? active?.nextElementSibling : active?.previousElementSibling;
+  to?.scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth'});
+}
+$('#prev').onclick = () => turn(-1);
+$('#next').onclick = () => turn(1);
+document.addEventListener('keydown', e => {
+  if ($('dialog[open]') || $('#app').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const job = active?.job, video = active && $('video', active);
+  const at = job && sceneAt(job, video.currentTime);
+  const act = {
+    ArrowDown: () => turn(1), ArrowUp: () => turn(-1),
+    ArrowRight: () => job?.scenes[at + 1] && seek(active, job.scenes[at + 1].start),
+    ArrowLeft: () => job && seek(active, job.scenes[Math.max(0, video.currentTime - job.scenes[at].start > 2 ? at : at - 1)].start),
+    m: () => job && sound(!(muted || blocked)),
+    ' ': () => job && !e.target.closest('button,a') && (video.paused ? play(active) : video.pause()),
+  }[e.key];
+  if (!act || (e.key === ' ' && e.target.closest('button,a'))) return;
+  e.preventDefault();
+  act();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && active) $('video', active).pause(); });
+
+/* Sheets */
+function sheet(name) {
+  const box = $(`#${name}-sheet`);
+  if (name !== 'script' && active) $('video', active).pause();
+  $('#go-watch').removeAttribute('aria-current');
+  $(`#go-${name}`)?.setAttribute('aria-current', 'page');
+  box.showModal();
+}
+$$('dialog').forEach(box => {
+  $('.close', box).onclick = () => box.close();
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('close', () => {
+    $$('nav button').forEach(b => b.removeAttribute('aria-current'));
+    $('#go-watch').setAttribute('aria-current', 'page');
+    if (box.id !== 'script-sheet' && active) begin(active);
+  });
+});
+$('#go-watch').onclick = () => $('.reel')?.scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth'});
+$('#go-make').onclick = () => { sheet('make'); saved().catch(() => {}); };
+$('#go-mine').onclick = () => { sheet('mine'); mine(); };
+
+/* Script */
+function script(el) {
+  const {job} = el;
+  $('#script-title').textContent = job.title;
+  $('#care').hidden = job.mode === 'preview';
+  const plain = job.mode === 'custom' ? job.scenes.filter(s => !s.custom).length : 0;
+  $('#plain').hidden = !plain;
+  $('#plain').textContent = `${plain} of ${job.scenes.length} parts use a standard picture, because their custom animation could not be made.`;
+  $('.scenes').replaceChildren(...job.scenes.map(scene => {
+    const item = make('li', {}, make('button', {type: 'button', className: 'jump', onclick: () => seek(el, scene.start)},
+      make('time', {textContent: time(scene.start)}), make('b', {textContent: scene.title, lang: job.language})));
+    const words = make('p', {lang: job.language});
+    if (scene.cues) scene.cues.forEach(cue => {
+      const button = make('a', {href: '#', className: 'cue', textContent: cue.text, onclick: e => { e.preventDefault(); seek(el, cue.start); }});
+      button.span = cue;
+      words.append(button, ' ');
+    });
+    else words.append(scene.text);
+    item.append(words);
+    if (scene.unknown?.length) item.append(make('p', {className: 'note', lang: 'en', textContent: `Check this: ${scene.unknown.join(', ')} ${scene.unknown.length > 1 ? 'are' : 'is'} not in the paper’s text.`}));
+    if (scene.source) {
+      item.append(make('p', {className: 'proof', lang: 'en', textContent: scene.source.quote}));
+      if (job.source) item.append(make('a', {className: 'link', target: '_blank', rel: 'noopener',
+        href: job.source + (scene.source.page ? '#page=' + scene.source.page : ''),
+        textContent: scene.source.page ? `Read page ${scene.source.page} of the paper` : 'Read the paper'}));
+    } else if (scene.cues) item.append(make('p', {className: 'note', textContent: 'No matching passage in the paper for this part.'}));
+    return item;
+  }));
+  sheet('script');
+  paint();
+  $('.scenes .on')?.scrollIntoView({block: 'start'});
+}
+function follow(at, now) {
+  $$('.scenes>li').forEach((item, i) => item.classList.toggle('on', i === at));
+  $$('.cue').forEach(cue => cue.classList.toggle('on', now >= cue.span.start && now < cue.span.end));
+}
+
+/* Your videos */
+async function mine() {
+  $('#mine-error').textContent = '';
+  let list;
+  try { list = await api('/videos'); } catch (error) { $('#mine-error').textContent = error.message; return; }
+  $('#none').hidden = !!list.length;
+  $('.grid').replaceChildren(...list.map(job => {
+    const done = job.stage === 'ready' || job.stage === 'failed';
+    const cover = make('button', {type: 'button', className: 'cover', ariaLabel: `Watch ${job.title}`, disabled: job.stage === 'failed',
+      onclick: () => { $('#mine-sheet').close(); $(`.reel[data-id="${job.id}"]`)?.scrollIntoView(); }},
+      job.stage === 'failed' ? job.error : job.stage === 'ready' ? job.title : STAGES[job.stage]);
+    if (job.stage === 'ready') cover.append(make('img', {src: `/videos/${job.id}/poster`, alt: '', loading: 'lazy', onerror: e => e.target.remove()}));
+    const when = new Date(job.created * 1000).toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+    const tile = make('li', {className: 'tile'}, cover, make('p', {textContent: job.title}), make('small', {textContent: `${config.languages[job.language]}, ${when}`}));
+    if (done) tile.append(make('button', {type: 'button', className: 'link', textContent: 'Delete', ariaLabel: `Delete ${job.title}`, onclick: async e => {
+      const button = e.currentTarget;
+      if (!button.dataset.sure) { button.dataset.sure = '1'; button.textContent = button.ariaLabel = 'Delete for good?'; return; }
+      try { await api('/videos/' + job.id, {method: 'DELETE'}); } catch (error) { $('#mine-error').textContent = error.message; return; }
+      const gone = $(`.reel[data-id="${job.id}"]`);
+      if (gone) { if (gone === active) { active = null; history.replaceState(null, '', '/'); } gone.remove(); empty(); }
+      mine();
+    }}));
+    return tile;
+  }));
+}
+
+/* Make */
+function arrange() {
+  $$('.panel').forEach(p => { p.hidden = p.dataset.from !== chosen('from'); });
+  $('#live-options').hidden = chosen('mode') === 'preview';
+}
+form.addEventListener('change', arrange);
+
+async function find() {
+  const query = $('#query').value.trim(), button = $('#find'), results = $('#results');
+  if (!query) return $('#query').focus();
+  $('#make-error').textContent = '';
+  button.disabled = true;
+  results.replaceChildren(make('p', {className: 'note', textContent: 'Searching…'}));
+  try {
+    const source = $('#source').value;
+    const found = await api('/search?' + new URLSearchParams({q: query, source, limit: 8}));
+    results.replaceChildren(...found.map((paper, i) => {
+      const input = make('input', {type: 'radio', name: 'paper', value: paper.id, checked: i === 0});
+      input.dataset.source = source;
+      const names = paper.authors.slice(0, 3).join(', ') + (paper.authors.length > 3 ? ' and others' : '');
+      return make('label', {className: 'choice'}, input, make('span', {textContent: paper.title}),
+        make('small', {textContent: [names, (paper.published || '').slice(0, 4)].filter(Boolean).join(', ')}));
+    }));
+    if (!found.length) results.replaceChildren(make('p', {className: 'note', textContent: 'No papers found. Try fewer words.'}));
+  } catch (error) { results.replaceChildren(); $('#make-error').textContent = error.message; }
+  button.disabled = false;
+}
+$('#find').onclick = find;
+$('#query').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); find(); } };
+
+async function saved() {
+  const papers = await api('/papers'), keep = $('#saved').value;
+  $('#saved').replaceChildren(...(papers.length ? papers.map(p => new Option(p.title, p.key)) : [new Option('No saved papers yet', '')]));
+  if (papers.some(p => p.key === keep)) $('#saved').value = keep;
+}
+async function choose(body) {
+  if (chosen('from') === 'upload') {
+    if (!$('#pdf').files[0]) throw Error('Choose a PDF to upload.');
+    return body.set('file', $('#pdf').files[0]);
+  }
+  if (chosen('from') === 'saved') {
+    if (!$('#saved').value) throw Error('There are no saved papers yet. Search for one first.');
+    return body.set('key', $('#saved').value);
+  }
+  const pick = $('#results input:checked');
+  if (!pick) throw Error('Search for a paper and pick one.');
+  $('#submit').textContent = 'Getting the paper…';
+  body.set('key', (await send('/papers', {source: pick.dataset.source, id: pick.value})).key);
+}
+form.onsubmit = async e => {
+  e.preventDefault();
+  const button = $('#submit'), live = chosen('mode') !== 'preview', body = new FormData();
+  $('#make-error').textContent = '';
+  button.disabled = true;
+  try {
+    await choose(body);
+    body.set('mode', chosen('mode'));
+    body.set('language', live ? $('#language').value : 'en-IN');
+    body.set('instruction', live ? $('#focus').value : '');
+    button.textContent = 'Sending…';
+    const {id} = await api('/videos', {method: 'POST', body});
+    await sync(id);
+    $('#make-sheet').close();
+    $(`.reel[data-id="${id}"]`)?.scrollIntoView();
+  } catch (error) { $('#make-error').textContent = error.message; }
+  button.disabled = false;
+  button.textContent = 'Make video';
+};
+
+async function start() {
+  config = await api('/options');
+  $('#gate').hidden = true;
+  $('#app').hidden = false;
+  $('#leave').hidden = config.user === 'local';
+  $('#language').replaceChildren(...Object.entries(config.languages).map(([code, name]) => new Option(name, code)));
+  $('#live-note').textContent = config.live
+    ? 'Sarvam writes the script, translates it and narrates it. The paper’s text is sent to Sarvam and uses API credits.'
+    : 'Not available yet. Set SARVAM_API_KEY in backend/.env, then reload this page.';
+  form.elements.mode.value = config.live ? 'custom' : 'preview';
+  for (const mode of ['live', 'custom']) $(`[name=mode][value=${mode}]`).disabled = !config.live;
+  arrange();
+  const wanted = location.hash.slice(1);
+  await sync();
+  if (/^[0-9a-f]{32}$/.test(wanted)) $(`.reel[data-id="${wanted}"]`)?.scrollIntoView();
+  poll();
+}
+start().catch(error => {
+  if (!$('#gate').hidden) return;
+  $('#app').hidden = false;
+  feed.replaceChildren(make('p', {className: 'error', textContent: error.message, style: 'padding:2rem'}));
+});
 </script>
+</body>
 </html>
